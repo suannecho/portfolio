@@ -51,10 +51,11 @@ body.ap :focus { outline: none; } body.ap :focus-visible { outline: 3px solid rg
 .win__dots { display: flex; gap: 7px; }
 .win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; } .win__dots i:nth-child(2) { background: #FEBC2E; } .win__dots i:nth-child(3) { background: #28C840; }
 .win__n { justify-self: end; font-size: 13px; font-weight: 800; color: var(--a-mute); font-variant-numeric: tabular-nums; }
-.win .case { background: linear-gradient(90deg, #F4F8FF 0 39%, #fff 39%); min-height: 0 !important; height: auto !important; overflow: visible !important; align-items: center !important; padding-inline: clamp(22px, 3.2vw, 46px); padding-block: clamp(60px, 7vh, 76px) clamp(28px, 4vh, 40px) !important; }
+.win .case { background: linear-gradient(90deg, #EDF3FF 0 39%, #fff 39%); min-height: 0 !important; height: auto !important; overflow: visible !important; align-items: center !important; padding-inline: clamp(22px, 3.2vw, 46px); padding-block: clamp(60px, 7vh, 76px) clamp(28px, 4vh, 40px) !important; }
 .win .case > * { transform: none !important; }
 .win .phone { cursor: default; }
-.win .case--mag { grid-template-columns: minmax(0, 67fr) minmax(0, 33fr); background: linear-gradient(90deg, #F4F8FF 0 67%, #fff 67%); }
+.win .result { background: #F4F8FF; outline: 1px solid #DDE3EF; outline-offset: -1px; }   /* the pill's edge was its shadow, which the PDF-viewer rule below turns off: a tint and a hairline draw it instead */
+.win .case--mag { grid-template-columns: minmax(0, 67fr) minmax(0, 33fr); background: linear-gradient(90deg, #EDF3FF 0 67%, #fff 67%); }
 @media (max-width: 1100px) { .win .case, .win .case--mag { background: #fff; } .win .case--mag { grid-template-columns: 1fr; } }
 .mgl { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; align-self: flex-start; min-height: 46px; padding: 0 20px; border-radius: 999px; background: var(--a-navy); color: #fff; font-size: 15px; font-weight: 800; }
 .mg { display: flex; flex-direction: column; align-items: center; gap: 26px; }
@@ -223,6 +224,7 @@ body.ap { background: #2B2F3A; -webkit-print-color-adjust: exact; print-color-ad
 /* PDF viewers (macOS Preview in particular) draw blurred shadows and filters as grey rectangles: none anywhere */
 *, *::before, *::after { box-shadow: none !important; filter: none !important; -webkit-filter: none !important; text-shadow: none !important; }
 .doc, .fc, .ax, .fq, .tab, .win__frame, .pill, .pj__cs a { outline: 1px solid #DDE3EF; outline-offset: -1px; }
+.win .win__frame { outline-color: #C9D3E6; }   /* the page bottom (#F3F7FF) is all but the case column's colour, so the frame needs a firmer edge */
 
 /* ===== phone · tablet (<= 1100px): the same design, stacked. every rule below is screen-only and never reaches a window wider than 1100px ===== */
 @media screen and (max-width: 1100px) {
