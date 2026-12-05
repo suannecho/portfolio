@@ -1,184 +1,308 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>조수안 | 2022 - 2026 Portfolio</title>
-  <meta name="description" content="보이는 문제가 아닌, 진짜 원인을 짚는 조수안입니다. Marketing Strategy 포트폴리오 (2022 - 2026)">
-  <meta property="og:title" content="조수안 | 2022 - 2026 Portfolio">
-  <meta property="og:description" content="보이는 문제가 아닌, 진짜 원인을 짚는 조수안입니다.">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230B1B4D'/><text x='50' y='68' font-size='52' font-weight='700' text-anchor='middle' fill='%237FD6FF' font-family='sans-serif'>S</text></svg>">
-  <script>if("scrollRestoration" in history){history.scrollRestoration="manual";}</script>
-  <link rel="stylesheet" href="assets/style.css?v=202611171100">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조수안 포트폴리오 · 네이버클라우드 상품 페이지</title>
+<link rel="stylesheet" href="assets/style.css?v=202611251800">
+<style>
+/* final */
+:root { --nav-h: 46px; --a-navy: #0B1B4D; --a-blue: #1F5BFF; --a-sky: #7FD6FF; --a-dim: #4A5578; --a-mute: #7A84A0; --a-ease: cubic-bezier(.22,1,.36,1); --a-spring: cubic-bezier(.34,1.32,.5,1); --a-grad: linear-gradient(100deg, #1F5BFF 10%, #4D8BFF 55%, #7FD6FF 100%); }
+html { scroll-behavior: smooth; scroll-padding-top: 0; scroll-snap-type: none !important; }   /* each screen carries the nav height in its own padding, so anchors land at the very top */
+body.ap { color: var(--a-navy); overflow-x: clip; }
+:where(body.ap button) { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+:where(body.ap a) { color: inherit; text-decoration: none; }
+body.ap i, body.ap em { font-style: normal; }
+body.ap :focus { outline: none; } body.ap :focus-visible { outline: 3px solid rgba(31,91,255,.45); outline-offset: 3px; border-radius: 8px; }
+.wall { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.wall i { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; animation: drift 18s ease-in-out infinite alternate; }
+.wall .b1 { width: 46vw; height: 46vw; left: -12vw; top: 18vh; background: #FFF0A6; }
+.wall .b2 { width: 40vw; height: 40vw; right: -8vw; top: -14vh; background: #9FDDFF; animation-delay: -6s; }
+.wall .b3 { width: 38vw; height: 38vw; right: 4vw; bottom: -20vh; background: #6FA4FF; opacity: .45; animation-delay: -11s; }
+@keyframes drift { to { transform: translate(4vw, -3vh) scale(1.08); } }
+.wrap { width: min(1320px, 100% - 2 * max(3vw, 18px)); margin-inline: auto; }
+.win .wrap, .spec .wrap { width: min(1600px, 100% - 2 * clamp(28px, 3.6vw, 60px)); }
+.rv { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--a-ease), transform .9s var(--a-ease); }
+.rv.is-in { opacity: 1; transform: none; }
+
+
+/* ---------- chapter titles ---------- */
+.chap { padding: clamp(130px, 20vh, 210px) 0 clamp(50px, 8vh, 80px); text-align: center; }
+.chap__eye { display: inline-block; font-size: 13px; font-weight: 800; color: var(--a-blue); letter-spacing: .02em; padding: 7px 15px; border-radius: 999px; background: rgba(255,255,255,.6); backdrop-filter: blur(14px); box-shadow: 0 6px 18px rgba(11,27,77,.06), inset 0 1px 0 #fff; }
+.chap__h { margin-top: 18px; font-size: clamp(52px, 7.4vw, 108px); font-weight: 800; letter-spacing: -0.055em; line-height: 1.05; }
+.chap__h em { background: var(--a-grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .04em; }
+.chap__s { margin: 20px auto 0; font-size: clamp(17px, 1.6vw, 22px); font-weight: 700; color: var(--a-dim); line-height: 1.5; letter-spacing: -0.02em; }
+
+
+.spec { min-height: 100svh; box-sizing: border-box; display: flex; align-items: center; padding: calc(var(--nav-h) + 22px) 0 22px; }
+.spec__head { text-align: center; }
+.spec__h { margin-top: 0; font-size: clamp(34px, 3.8vw, 56px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
+.spec__h em { background: var(--a-grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .04em; }
+.spec__s { margin-top: 18px; font-size: clamp(16px, 1.4vw, 20px); font-weight: 700; color: var(--a-dim); line-height: 1.5; letter-spacing: -0.02em; }
+/* ---------- cases open as app windows ---------- */
+.ic { position: relative; width: 60px; aspect-ratio: 1; border-radius: 24%; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 12px 26px rgba(11,27,77,.16), inset 0 1px 0 rgba(255,255,255,.6); }
+.ic img { width: 72%; height: 72%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,.18)); }
+.win { min-height: 100svh; box-sizing: border-box; display: flex; align-items: center; padding: calc(var(--nav-h) + 12px) 0 12px; }
+.win .wrap { flex: 0 0 auto; }
+.fit { transform-origin: 0 0; }
+.win__frame { border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 40px 90px rgba(11,27,77,.16); transform: scale(.9) translateY(40px); opacity: 0; transform-origin: 50% 0; transition: transform .9s var(--a-ease), opacity .7s var(--a-ease), border-radius .9s; }
+.win.is-open .win__frame { transform: none; opacity: 1; border-radius: 30px; }
+.win__bar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid rgba(11,27,77,.07); background: rgba(255,255,255,.9); }
+.win__dots { display: flex; gap: 7px; }
+.win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; } .win__dots i:nth-child(2) { background: #FEBC2E; } .win__dots i:nth-child(3) { background: #28C840; }
+.win__n { justify-self: end; font-size: 13px; font-weight: 800; color: var(--a-mute); font-variant-numeric: tabular-nums; }
+.win .case { background: linear-gradient(90deg, #F4F8FF 0 39%, #fff 39%); min-height: 0 !important; height: auto !important; overflow: visible !important; align-items: center !important; padding-inline: clamp(22px, 3.2vw, 46px); padding-block: clamp(60px, 7vh, 76px) clamp(28px, 4vh, 40px) !important; }
+.win .case > * { transform: none !important; }
+.win .phone { cursor: default; }
+.win .case--mag { grid-template-columns: minmax(0, 67fr) minmax(0, 33fr); background: linear-gradient(90deg, #F4F8FF 0 67%, #fff 67%); }
+@media (max-width: 1100px) { .win .case, .win .case--mag { background: #fff; } .win .case--mag { grid-template-columns: 1fr; } }
+.mgl { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; align-self: flex-start; min-height: 46px; padding: 0 20px; border-radius: 999px; background: var(--a-navy); color: #fff; font-size: 15px; font-weight: 800; }
+.mg { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.mg__ph { display: flex; justify-content: center; align-items: flex-end; gap: clamp(14px, 2vw, 28px); }
+.mg__ph .phone { width: clamp(160px, 16vw, 240px); height: auto; }
+.mg__ph .phone:last-child { transform: translateY(-24px) !important; }
+.mg__st { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.mg__st span { display: inline-flex; align-items: baseline; gap: 8px; padding: 10px 18px; border-radius: 999px; background: #F4F8FF; font-size: 14px; font-weight: 700; color: var(--a-dim); }
+.mg__st b { font-size: 20px; font-weight: 800; color: var(--a-blue); letter-spacing: -0.03em; }
+
+
+
+/* ===== theme: product page ===== */
+.pnav { position: fixed; z-index: 900; left: 0; right: 0; top: 0; height: 46px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 clamp(16px, 3vw, 34px); background: rgba(255,255,255,.78); backdrop-filter: blur(16px) saturate(1.6); -webkit-backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 1px 0 rgba(11,27,77,.08); font-size: 14px; font-weight: 700; }
+.pnav__l { display: inline-flex; align-items: baseline; gap: 10px; } .pnav__l b { font-size: 17px; font-weight: 800; } .pnav__l span { font-size: 12px; color: var(--a-mute); font-weight: 700; }
+.pnav__m { display: flex; gap: 28px; color: var(--a-dim); } .pnav__m a:hover { color: var(--a-blue); }
+.pnav__r { justify-self: end; font-size: 13px; color: var(--a-mute); } .pnav__r b { color: var(--a-blue); font-variant-numeric: tabular-nums; }
+body.is-full .pnav__r b { color: #12B76A; }
+/* hero */
+.ph { min-height: 100svh; box-sizing: border-box; display: flex; align-items: center; padding: 76px 0 40px; }
+.ph__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(30px, 4vw, 70px); align-items: center; }
+.ph__crumb { font-size: 14px; font-weight: 700; color: var(--a-mute); } .ph__crumb i { font-style: normal; margin: 0 6px; } .ph__crumb b { color: var(--a-navy); }
+.ph__cat { display: inline-block; margin-top: 22px; font-size: 13px; font-weight: 800; color: #fff; background: var(--a-navy); padding: 6px 13px; border-radius: 999px; letter-spacing: .02em; }
+.ph__h { margin-top: 14px; font-size: clamp(76px, 8.6vw, 132px); font-weight: 800; letter-spacing: -0.06em; line-height: 1; }
+.ph__t { margin-top: 20px; font-size: clamp(26px, 2.6vw, 38px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.3; }
+.ph__t em { background: var(--a-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ph__s { margin-top: 14px; font-size: clamp(17px, 1.5vw, 21px); font-weight: 600; color: var(--a-dim); }
+.ph__meta { margin-top: 30px; display: flex; gap: clamp(20px, 3vw, 40px); }
+.ph__meta span { display: grid; gap: 2px; font-size: 14px; font-weight: 700; color: var(--a-mute); }
+.ph__meta b { font-size: clamp(24px, 2.2vw, 32px); font-weight: 800; color: var(--a-navy); letter-spacing: -0.03em; }
+.arch { margin: 0; padding: clamp(22px, 2.4vw, 34px); border-radius: 28px; background: rgba(255,255,255,.75); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); box-shadow: 0 40px 90px rgba(11,27,77,.14), inset 0 1px 0 #fff; border: 1px solid rgba(255,255,255,.9); }
+.arch__cap { display: flex; align-items: baseline; gap: 10px; } .arch__cap b { font-size: 18px; font-weight: 800; } .arch__cap span { font-size: 13px; font-weight: 700; color: var(--a-mute); }
+.arch__g { margin-top: 22px; min-height: 380px; display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, .9fr) 40px minmax(0, 1fr); align-items: stretch; }
+.arch__col, .arch__core { display: grid; grid-template-rows: auto repeat(3, 1fr); gap: 10px; }
+.arch__lbl { font-size: 13px; font-weight: 800; color: var(--a-mute); letter-spacing: .04em; text-align: center; }
+.arch__in, .arch__out { display: flex; align-items: center; justify-content: center; text-align: center; padding: 18px 12px; border-radius: 14px; font-style: normal; font-size: 17.5px; font-weight: 800; line-height: 1.35; }
+.arch__in { background: #fff; border: 1.5px dashed #C9D3EA; color: var(--a-dim); }
+.arch__out { background: #EAF1FF; color: var(--a-blue); }
+.arch__core { padding: 12px; border-radius: 18px; background: var(--a-navy); color: #fff; }
+.arch__core .arch__lbl { color: #7FD6FF; font-size: 14px; }
+.arch__m { display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(255,255,255,.1); font-size: 17.5px; font-weight: 800; animation: mod 4.5s infinite; }
+.arch__m:nth-of-type(2) { animation-delay: 1.5s; } .arch__m:nth-of-type(3) { animation-delay: 3s; }
+@keyframes mod { 0%, 30%, 100% { background: rgba(255,255,255,.08); box-shadow: none; } 8%, 24% { background: var(--a-blue); box-shadow: 0 8px 20px rgba(31,91,255,.5); } }
+.arch__ln { width: 100%; height: 100%; padding-top: 28px; box-sizing: border-box; }
+.arch__ln path { fill: none; stroke: #8FA9E8; stroke-width: 2; stroke-dasharray: 4 6; vector-effect: non-scaling-stroke; animation: flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+/* features */
+.pill { display: inline-block; font-size: 13px; font-weight: 800; color: var(--a-blue); letter-spacing: .02em; padding: 7px 15px; border-radius: 999px; background: rgba(255,255,255,.7); box-shadow: 0 6px 18px rgba(11,27,77,.06), inset 0 1px 0 #fff; }
+.spec__h { margin-top: 14px; } .spec__h em, .chap__h em { background: var(--a-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ft { margin-top: clamp(22px, 3vh, 34px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.fc { grid-column: span 2; display: flex; flex-direction: column; padding: 24px 24px 18px; border-radius: 24px; background: rgba(255,255,255,.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 24px 60px rgba(11,27,77,.1); opacity: 0; transform: translateY(16px); transition: opacity .7s var(--a-ease), transform .7s var(--a-ease); }
+.fc:nth-child(n+4) { grid-column: span 3; }
+.fc.is-on { opacity: 1; transform: none; }
+.fc__ico { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(160deg, #5A93FF, #1F5BFF); display: grid; place-items: center; box-shadow: 0 10px 20px rgba(31,91,255,.25); }
+.fc__ico svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fc h3 { margin-top: 16px; font-size: clamp(24px, 2vw, 30px); font-weight: 800; letter-spacing: -0.04em; }
+.fc p { margin-top: 5px; font-size: 17.5px; font-weight: 600; color: var(--a-dim); line-height: 1.5; }
+.fc__ls { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(11,27,77,.1); display: grid; gap: 2px; }
+.fl { display: grid; grid-template-columns: auto minmax(0, 1fr) 16px; align-items: center; gap: 12px; padding: 7px 8px; margin: 0 -8px; border-radius: 10px; transition: background .2s; }
+.fl:hover { background: #F2F6FF; }
+.fl__n { min-width: 70px; text-align: center; font-size: 13px; font-weight: 800; color: var(--a-blue); border: 1.5px solid rgba(31,91,255,.3); border-radius: 999px; padding: 2px 8px; }
+.fl__t { font-size: 18.5px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.35; }
+.go { width: 16px; height: 16px; fill: none; stroke: #A9B1C7; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s, stroke .2s; }
+.fl:hover .go { transform: translateX(3px); stroke: var(--a-blue); }
+/* windows */
+.win__bar { padding: 12px 20px; }
+.pb { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pb > b { font-size: 14px; font-weight: 800; color: var(--a-blue); }
+.pb__tags { display: flex; gap: 6px; } .pb__tags i { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--a-dim); background: #F1F4FA; padding: 3px 9px; border-radius: 999px; }
+.pb__p { font-size: 13px; font-weight: 700; color: var(--a-mute); }
+/* FAQ */
+.faq { padding: clamp(130px, 20vh, 210px) 0 clamp(110px, 16vh, 170px); }
+.faq__head { text-align: center; }
+.faq__h { margin-top: 16px; font-size: clamp(40px, 4.6vw, 68px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.15; }
+.faq__g { margin: clamp(36px, 6vh, 56px) auto 0; max-width: 1240px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.fq { padding: 28px 30px; border-radius: 24px; background: rgba(255,255,255,.85); box-shadow: 0 20px 50px rgba(11,27,77,.08); }
+.fq__q { display: flex; gap: 12px; align-items: baseline; font-size: clamp(21px, 1.8vw, 26px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.35; }
+.fq__q b { flex: none; color: var(--a-blue); }
+.fq__a { margin-top: 12px; padding-left: 28px; font-size: 18px; font-weight: 600; color: var(--a-dim); line-height: 1.65; }
+.fq__cs { margin-top: 14px; padding-left: 28px; display: flex; gap: 8px; }
+.fq__cs a { font-size: 13px; font-weight: 800; color: var(--a-blue); border: 1.5px solid rgba(31,91,255,.3); border-radius: 999px; padding: 3px 11px; transition: background .2s; }
+.fq__cs a:hover { background: #EAF1FF; }
+.faq__end { margin-top: clamp(90px, 14vh, 150px); text-align: center; font-size: clamp(40px, 5vw, 76px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.15; }
+.faq__end em { background: var(--a-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (max-width: 1100px) { .ph__in { grid-template-columns: 1fr; } .pnav__m { display: none; } .pnav { grid-template-columns: 1fr auto; } .ft { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc, .fc:nth-child(n+4) { grid-column: span 1; } .fc:last-child { grid-column: span 2; } }
+@media (max-width: 860px) { .faq__g { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .pnav__l span { display: none; }
+  .ph__meta { gap: 18px; } .arch__g { grid-template-columns: minmax(0, 1fr) 14px minmax(0, .9fr) 14px minmax(0, 1fr); } .arch__in, .arch__out, .arch__m { font-size: 12.5px; padding: 10px 4px; } .arch__lbl { font-size: 10px; }
+  .ft { grid-template-columns: 1fr; } .fc, .fc:nth-child(n+4), .fc:last-child { grid-column: auto; }
+  .fl__t { font-size: 16px; } .fl { grid-template-columns: minmax(0, 1fr) 16px; } .fl__n { grid-column: 1; justify-self: start; min-width: 0; } .fl__t { grid-column: 1; } .fl .go { grid-column: 2; grid-row: 1 / 3; }
+  .pb__tags { display: none; }
+  .fq { padding: 22px 20px; } .fq__a, .fq__cs { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .fc { opacity: 1; transform: none; transition: none; } .arch__m, .arch__ln path { animation: none; } }
+
+/* deck: page backgrounds instead of a fixed wallpaper, final states, no glass blur in print */
+body.nc-product-final .pg { background: radial-gradient(48% 62% at 0% 46%, rgba(255,240,166,.75), transparent 70%), radial-gradient(42% 52% at 100% 0%, rgba(159,221,255,.8), transparent 70%), radial-gradient(40% 50% at 96% 100%, rgba(111,164,255,.55), transparent 70%), #F3F7FF; }
+.pnav { background: rgba(255,255,255,.86); }
+.pnav__m { align-self: stretch; } .pnav__m a { display: flex; align-items: center; } .pnav__m a.on { color: var(--a-blue); box-shadow: inset 0 -2px 0 var(--a-blue); }
+.pnav__r { display: flex; gap: 18px; align-items: center; } .pnav__pg { color: var(--a-mute); }
+.fc { opacity: 1 !important; transform: none !important; }
+.ph.pg { padding: 46px 0 0; }
+.faq.pg { display: flex; flex-direction: column; justify-content: center; padding: 46px 0 0; }
+.faq__g { margin-top: 30px; } .faq__end { margin-top: 44px; font-size: 54px; }
+.faq__h { font-size: 50px; } .fq { padding: 24px 28px; }
+
+@media screen{body.nc-product-final{--bar-bg:rgba(255,255,255,.86);--screen-bg:#F3F7FF}body.nc-product-final .screen{background:radial-gradient(48% 62% at 0% 46%, rgba(255,240,166,.75), transparent 70%), radial-gradient(42% 52% at 100% 0%, rgba(159,221,255,.8), transparent 70%), radial-gradient(40% 50% at 96% 100%, rgba(111,164,255,.55), transparent 70%), #F3F7FF}body.nc-product-final .pg{background:transparent!important}}
+*{font-family:"Pretendard Variable",Pretendard,sans-serif}
+.ph__h{margin-top:0}
+.ax{margin:0;padding:34px 34px 30px;border-radius:28px;background:#fff;box-shadow:0 40px 90px rgba(11,27,77,.13)}
+.ax__cap{display:flex;align-items:baseline;gap:10px}.ax__cap b{font-size:20px;font-weight:800}.ax__cap span{font-size:14px;font-weight:700;color:var(--a-mute)}
+.ax__hd,.ax__r{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;align-items:center}
+.ax__hd{margin-top:24px;font-size:13px;font-weight:800;color:var(--a-mute);text-align:center}
+.ax__me{color:#fff;background:var(--a-navy);border-radius:999px;padding:6px 0}
+.ax__r{margin-top:14px}
+.ax__in,.ax__out,.ax__m{height:96px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:18px;font-size:19px;font-weight:800;letter-spacing:-.03em;padding:0 10px}
+.ax__in{background:#F4F6FB;color:var(--a-dim)}
+.ax__m{background:linear-gradient(150deg,#1F5BFF,#0B1B4D);color:#fff;gap:10px;box-shadow:0 14px 28px rgba(31,91,255,.28)}
+.ax__m i{font-style:normal;font-size:13px;color:#7FD6FF}
+.ax__out{background:#EAF1FF;color:var(--a-blue)}
+.ax__ar{height:2px;background:#C3D2F5;position:relative;margin:0 4px}
+.ax__ar::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid #C3D2F5;border-right:0}
+.ft2{margin-top:34px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ft2 .fc{grid-column:auto;opacity:1;transform:none;padding:26px 28px 20px}
+.fc__no{font-size:15px;font-weight:800;color:#fff;background:var(--a-blue);border-radius:9px;padding:4px 10px}
+.fc__hd{display:flex;align-items:center;gap:14px}.fc__hd h3{margin:0;font-size:30px}.fc__no{flex:none}
+.pj__cs{margin-top:30px;display:flex;gap:10px;justify-content:center}.pj__cs a{font-size:16px;font-weight:800;color:var(--a-blue);background:#fff;border-radius:999px;padding:6px 16px;box-shadow:0 6px 18px rgba(11,27,77,.08)}
+.chap__h em,.spec__h em,.ph__t em,.faq__end em{background:none!important;-webkit-text-fill-color:currentColor;color:var(--a-blue)!important}
+.tl{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.tl i{font-style:normal;font-size:16px;font-weight:700;background:#F1F4FA;border-radius:999px;padding:6px 14px}
+
+
+/* ---------- deck: fixed 1600 x 900 pages, one per PDF page ---------- */
+@page { size: 1600px 900px; margin: 0; }
+html, body { margin: 0; }
+html { scroll-snap-type: none !important; scroll-behavior: auto; }
+body.ap { background: #2B2F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.deck { width: 1600px; transform-origin: 0 0; }
+.pg { position: relative; width: 1600px; height: 900px; min-height: 0 !important; box-sizing: border-box; overflow: hidden; margin: 0 !important; break-after: page; break-inside: avoid; }
+.screen:last-child > .pg, .deck > .pg:last-child { break-after: auto; }
+.pg > header { position: absolute !important; }
+/* web: every page fills one screen; the 1600x900 page is scaled to fit and centred, its background and header bar run edge to edge */
+@media screen {
+  html { scroll-snap-type: y proximity !important; }
+  body.ap { background: var(--screen-bg, #E9ECF2); }
+  .deck { width: auto; transform: none !important; }
+  .screen { position: relative; height: var(--sh, 100svh); overflow: hidden; scroll-snap-align: start; background: var(--screen-bg, #E9ECF2); }
+  .screen::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(46px * var(--s, 1)); background: var(--bar-bg, #fff); }
+  .screen > .pg { position: absolute; top: 0; left: var(--x, 0px); transform: scale(var(--s, 1)); transform-origin: 0 0; }
+}
+@media print { .screen { display: contents; } .screen::before { display: none; } }
+@media print { body.ap { background: none; } }
+/* nothing waits for scrolling or animation: every element is drawn in its final state */
+*, *::before, *::after { animation: none !important; transition: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.rv, .win__frame { opacity: 1 !important; transform: none !important; }
+.win.pg { min-height: 0; padding: calc(var(--nav-h) + 24px) 0 24px; }
+.pg .wrap, .win.pg .wrap, .spec.pg .wrap { width: 1480px; }
+.win .win__frame { border-radius: 30px; }
+.spec.pg { min-height: 0; }
+.chap.pg { display: flex; flex-direction: column; justify-content: center; padding: var(--nav-h) 0 0; }
+.pgno { font-variant-numeric: tabular-nums; }
+.pg > header { text-align: left; }
+/* gradient-clipped text leaves faint box edges in Chrome's PDF output, so headings use a solid colour */
+.chap__h em, .spec__h em, .ph__t em, .faq__end em, .mh__h em, .mrow--xl .bub em, .ah__h em, .aend__h em { background: none !important; -webkit-text-fill-color: currentColor; color: var(--a-blue) !important; }
+.nend__h em { background: none !important; -webkit-text-fill-color: currentColor; color: #7FD6FF !important; }
+/* PDF viewers (macOS Preview in particular) draw blurred shadows and filters as grey rectangles: none anywhere */
+*, *::before, *::after { box-shadow: none !important; filter: none !important; -webkit-filter: none !important; text-shadow: none !important; }
+.doc, .fc, .ax, .fq, .tab, .win__frame, .pill, .pj__cs a { outline: 1px solid #DDE3EF; outline-offset: -1px; }
+
+/* ===== phone · tablet (<= 1100px): the same design, stacked. every rule below is screen-only and never reaches a window wider than 1100px ===== */
+@media screen and (max-width: 1100px) {
+  html { scroll-snap-type: none !important; }
+  .deck .screen { height: auto; min-height: 0; overflow: visible; scroll-snap-align: none; }
+  .deck .screen::before { display: none; }
+  .deck .screen > .pg { position: relative; left: auto; top: auto; transform: none; width: auto; height: auto; min-height: 0; overflow: visible; display: block; padding: 0; }
+  /* one bar at the top: each page's bar sticks while its page is on screen and hands over to the next */
+  .deck .pg > header { position: sticky !important; top: 0; left: auto; right: auto; height: 46px; z-index: 900; }
+  .deck .pg .wrap { width: auto; max-width: none; margin: 0; padding: 36px 20px 44px; }
+  /* case windows: the apple/ narrow-screen rules in style.css stack the case; the window only loses its desktop gutters */
+  .win .win__frame { border-radius: 18px; }
+  .win__bar { padding: 10px 14px; }
+  .win .case { padding-inline: 18px; padding-block: 22px 26px !important; }
+  /* 1 overview: name, line, numbers, then the architecture card at full width */
+  .ph__in { gap: 28px; }
+  .ph__h { font-size: clamp(60px, 17vw, 96px); }
+  .ph__t { margin-top: 14px; font-size: clamp(22px, 6vw, 32px); }
+  .ph__s { font-size: 17px; }
+  .ph__meta { margin-top: 22px; gap: 22px 28px; flex-wrap: wrap; }
+  .ph__meta b { font-size: clamp(22px, 6vw, 28px); }
+  .ax { padding: 22px 18px 20px; border-radius: 22px; }
+  .ax__cap b { font-size: 18px; }
+  .ax__hd { margin-top: 18px; font-size: 12.5px; }
+  .ax__hd, .ax__r { grid-template-columns: 1fr 22px 1fr 22px 1fr; }
+  .ax__r { margin-top: 10px; }
+  .ax__in, .ax__out, .ax__m { height: auto; min-height: 64px; padding: 12px 8px; font-size: 16px; }
+  /* 2 features: the four cards (two columns on a tablet, one on a phone) */
+  .spec__h { font-size: clamp(28px, 7.4vw, 44px); }
+  .ft2 { margin-top: 24px; gap: 14px; }
+  .ft2 .fc { padding: 20px 18px 16px; border-radius: 18px; }
+  .fc__hd h3 { font-size: clamp(22px, 6vw, 28px); }
+  .fl__t { font-size: 17px; }
+  /* project covers: centred as before, only the title shrinks */
+  .chap__h { margin-top: 14px; font-size: clamp(34px, 10vw, 64px); }
+  .chap__s { font-size: 17px; }
+  .pj__cs { flex-wrap: wrap; margin-top: 22px; }
+  /* 17 closing: tool cards in one column, then the last line */
+  .faq__h { font-size: clamp(32px, 9vw, 50px); }
+  .faq__g { margin-top: 22px; max-width: none; grid-template-columns: 1fr; gap: 12px; }
+  .fq { padding: 20px 18px; }
+  .fq__q { font-size: 20px; }
+  .tl i { font-size: 15px; }
+  .faq__end { margin-top: 32px; font-size: clamp(26px, 7.4vw, 44px); }
+}
+/* phone: the architecture card keeps its three rows, each row stacked input -> module -> result; the column labels become one legend line */
+@media screen and (max-width: 640px) {
+  .ax__hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ax__hd span:empty { display: none; }
+  .ax__hd .ax__me { padding: 5px 12px; }
+  .ax__r { grid-template-columns: 1fr; margin-top: 14px; padding-top: 14px; border-top: 1px solid #E3E8F2; }
+  .ax__ar { width: 2px; height: 18px; margin: 0 auto; }
+  .ax__ar::after { left: -4px; right: auto; top: auto; bottom: -2px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #C3D2F5; border-bottom: 0; }
+  .ft2 { grid-template-columns: 1fr; }
+}
+</style>
 </head>
-<body>
-
-  <!-- 인트로 로더 -->
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader__inner">
-      <p class="loader__title">
-        <span class="loader__word loader__word--accent"><i>조</i><i>수</i><i>안</i><i>의</i></span>
-        <span class="loader__word"><i>포</i><i>트</i><i>폴</i><i>리</i><i>오</i></span>
-      </p>
-      <p class="loader__sub">2022 - 2026 PORTFOLIO</p>
-      <div class="loader__bar"><i></i></div>
-    </div>
-  </div>
-  <nav class="dots" id="dots" aria-label="섹션 이동">
-    <a href="#top" data-dot="hero" title="Intro"></a>
-    <a href="#about" data-dot="about" title="역량 매칭"></a>
-    <a href="#project-1" data-dot="project-1" title="Project 01"></a>
-    <a href="#project-2" data-dot="project-2" title="Project 02"></a>
-    <a href="#project-3" data-dot="project-3" title="Project 03"></a>
-    <a href="#project-4" data-dot="project-4" title="Project 04"></a>
-    <a href="#project-5" data-dot="project-5" title="Project 05"></a>
-    <a href="#contact" data-dot="contact" title="Thanks"></a>
-  </nav>
-
-  <!-- 스크롤 진행 바 -->
-  <div class="progress" id="progress" aria-hidden="true"></div>
-
-  <!-- 네비게이션 -->
-  <header class="nav" id="nav">
-    <a class="nav__logo" href="#top">조수안 <span>/ Suanne Cho</span></a>
-    <nav class="nav__links" id="navLinks">
-      <a href="#about" data-nav="about">역량 매칭</a>
-      <a href="#project-1" data-nav="project-1">01 Breadrop</a>
-      <a href="#project-2" data-nav="project-2">02 Joseph &amp; Stacey</a>
-      <a href="#project-3" data-nav="project-3">03 Naver Z</a>
-      <a href="#project-4" data-nav="project-4">04 F&amp;F</a>
-      <a href="#project-5" data-nav="project-5">05 1dan.mag</a>
-    </nav>
-    <button class="nav__burger" id="burger" aria-label="메뉴 열기" aria-expanded="false"><span></span><span></span><span></span></button>
-  </header>
-
-  <main id="top">
-
-    <!-- ===================== HERO (p.1) ===================== -->
-    <section class="hero" id="hero">
-      <div class="hero__glow" aria-hidden="true"></div>
-      <div class="hero__inner">
-        <p class="hero__sub"><span class="hero__sub-text">PORTFOLIO 2022 — 2026</span></p>
-        <h1 class="hero__title">
-          <span class="line line--role"><span class="word">네이버클라우드</span> <span class="word">B2B</span> <span class="word">브랜드</span> <span class="word">마케팅</span></span>
-          <span class="line"><span class="word">지원자</span> <span class="word accent">조수안</span></span>
-        </h1>
-      </div>
-      <div class="upl" role="group" aria-label="표지 업로드 인터랙션">
-        <div class="upl__zone" id="uplZone" role="img" aria-label="업로드 영역 구름">
-          <svg viewBox="50 54 340 202" aria-hidden="true">
-            <defs>
-              <path id="uplCloud" d="M112 240 A30 30 0 0 1 110.4 180.0 A6 6 0 0 0 116.0 173.9 A56 56 0 0 1 190.8 119.3 A6 6 0 0 0 197.7 117.1 A74 74 0 0 1 331.3 170.3 A6 6 0 0 0 334.9 176.6 A33 33 0 0 1 322.0 240.0 Z"/>
-              <path id="uplRingPath" d="M112.0 246.0 A36 36 0 0 1 98.6 176.6 A20 20 0 0 0 110.9 161.4 A62 62 0 0 1 182.2 110.8 A20 20 0 0 0 200.0 104.9 A80 80 0 0 1 338.0 160.2 A20 20 0 0 0 345.8 176.1 A39 39 0 0 1 322.0 246.0 Z"/>
-              <clipPath id="uplClip"><use href="#uplCloud"/></clipPath>
-              <clipPath id="uplWaveClip"><path id="uplWave2" d=""/></clipPath>
-            </defs>
-            <path class="upl__marks" d="M60 74V64H70M368 64H378V74M378 246V256H368M70 256H60V246"/>
-            <text class="upl__tag" x="60" y="60">DROP ZONE</text>
-            <text class="upl__corner upl__pct" x="378" y="264" text-anchor="end">0%</text>
-            <use href="#uplCloud" class="upl__cloud-bg"/>
-            <g clip-path="url(#uplClip)"><path id="uplWave" class="upl__wave" d=""/></g>
-            <use href="#uplCloud" class="upl__cloud-line"/>
-            <text class="upl__ring"><textPath href="#uplRingPath" id="uplRing">B2B 영업 · 콘텐츠 마케팅 · 오프라인 행사 · 데이터 분석 · </textPath></text>
-            <text class="upl__label" x="218" y="176" text-anchor="middle">여기로 끌어다 놓기</text>
-            <text class="upl__sub" x="218" y="193" text-anchor="middle">DROP TO UPLOAD</text>
-            <g class="upl__name"><text x="218" y="190" text-anchor="middle">조수안</text><text class="upl__name-sub" x="218" y="208" text-anchor="middle">UPLOADED · 100%</text></g>
-          </svg>
-        </div>
-        <div class="upl__file" id="uplFile" role="button" tabindex="0" aria-label="조수안 파일을 클라우드로 업로드">
-          <div class="upl__ico"><b>ZIP</b></div>
-          <div><div class="upl__nm">조수안_마케터.zip</div><div class="upl__sz">경험 5개 · 케이스 9개</div></div>
-        </div>
-        <div class="upl__hint" id="uplHint"><i></i>파일을 구름에 끌어다 놓아 보세요</div>
-        <div class="upl__ghost" id="uplGhost" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10h.5V3.5a1.5 1.5 0 0 1 3 0V10h.5V5a1.5 1.5 0 0 1 3 0v9.5c0 3.6-2.6 6.5-6.2 6.5h-1.3c-2 0-3.6-.9-4.7-2.5L4.2 14a1.5 1.5 0 0 1 2.4-1.8L9 15z"/></svg></div>
-        <div class="upl__done" id="uplDone" aria-live="polite">
-          <a class="upl__open" href="#about">포트폴리오 보기 ↓</a>
-          <button class="upl__reset" id="uplReset" type="button">↺ 다시 올리기</button>
-        </div>
-        <div class="upl__status" aria-hidden="true"><span class="upl__step">Ready</span><span class="upl__bar"><i id="uplBar"></i></span><span class="upl__pct">0%</span></div>
-      </div>
-      <a class="hero__scroll" href="#about" aria-label="아래로 스크롤">
-        <span class="hero__scroll-label">SCROLL</span>
-        <span class="hero__scroll-line"></span>
-      </a>
-    </section>
-
-    <!-- 마퀴 -->
-
-    <!-- ===================== ABOUT (p.2) ===================== -->
-    <section class="match section" id="about">
-      <div class="match__inner">
-        <div class="toc__head reveal">
-          <h2 class="match__title fx-text">역량별로 보는 케이스</h2>
-        </div>
-        <div class="toc__zip" id="tocZip" aria-live="polite"><span class="toc__zico"><i></i></span><span class="toc__zname">조수안_마케터.zip</span><span class="toc__zbar"><b id="tocZipBar"></b></span><span class="toc__zstat" id="tocZipStat">압축 푸는 중</span></div>
-        <div class="toc__list">
-          <div class="toc__row">
-            <span class="toc__num"><span class="tab"></span><span class="back"></span><span class="paper"></span><span class="front">01</span></span>
-            <span class="toc__name">B2B 영업</span>
-            <div class="toc__cases">
-              <a class="tc" href="#case-1" data-img="assets/img/p1-b2b-L.webp"><i>CASE 1</i><b>7개 파트너사, 현장에서 설득하다</b><em>→</em></a>
-              <a class="tc" href="#case-5" data-img="assets/img/p2-b2b-L.webp"><i>CASE 5</i><b>5곳 편집샵, 손익구조로 설득하다</b><em>→</em></a>
-            </div>
-          </div>
-          <div class="toc__row">
-            <span class="toc__num"><span class="tab"></span><span class="back"></span><span class="paper"></span><span class="front">02</span></span>
-            <span class="toc__name">콘텐츠 마케팅</span>
-            <div class="toc__cases">
-              <a class="tc" href="#case-3" data-img="assets/img/p1-b2c-copy-L.webp"><i>CASE 3</i><b>운영 위기, 카피라이팅으로 매출 13% 올리다</b><em>→</em></a>
-              <a class="tc" href="#case-9" data-img="assets/img/ig-profile.webp"><i>CASE 9</i><b>일단 매거진 @1dan.mag, 콘텐츠 채널 직접 운영</b><em>→</em></a>
-            </div>
-          </div>
-          <div class="toc__row">
-            <span class="toc__num"><span class="tab"></span><span class="back"></span><span class="paper"></span><span class="front">03</span></span>
-            <span class="toc__name">오프라인 행사</span>
-            <div class="toc__cases">
-              <a class="tc" href="#case-2" data-img="assets/img/p1-b2c-event-L.webp"><i>CASE 2</i><b>오프라인 행사, 전환율 73%를 만들다</b><em>→</em></a>
-              <a class="tc" href="#case-7" data-img="assets/img/fnf-ig-post.webp"><i>CASE 7</i><b>2만 명 마라톤, 러너의 일상에 맞춰 설계하다</b><em>→</em></a>
-            </div>
-          </div>
-          <div class="toc__row">
-            <span class="toc__num"><span class="tab"></span><span class="back"></span><span class="paper"></span><span class="front">04</span></span>
-            <span class="toc__name">데이터 분석</span>
-            <div class="toc__cases">
-              <a class="tc" href="#case-4"><i>CASE 4</i><b>버려지던 데이터로, 내일 생산량을 예측하다</b><em>→</em></a>
-              <a class="tc" href="#case-6" data-img="assets/img/p3-b2c-L.webp"><i>CASE 6</i><b>SNS Story 기능 재정의, 링크 클릭 200배를 만들다</b><em>→</em></a>
-              <a class="tc" href="#case-8"><i>CASE 8</i><b>AI로 만든 대시보드, 감을 데이터로 바꾸다</b><em>→</em></a>
-            </div>
-          </div>
-        </div>
-        <img class="toc__peek" id="tocPeek" src="assets/img/p1-b2b-L.webp" alt="" width="640" height="1283" aria-hidden="true">
-      </div>
-    </section>
-
-    <!-- ===================== PROJECTS ===================== -->
-    <div class="projects" id="projects">
-
-      <!-- ---------- PROJECT 1 (p.3) ---------- -->
-      <section class="cover section" id="project-1">
-        <div class="cover__inner">
-          <div class="cover__text reveal">
-            <p class="cover__eyebrow">PROJECT 1.</p>
-            <h2 class="cover__title fx-text">BREADROP<br>소셜벤처 <em>창업</em></h2>
-          </div>
-          <div class="cover__num reveal" aria-hidden="true">01</div>
-          <div class="cover__meta reveal">
-            <p class="cover__date">2024.03 - 2025.03</p>
-            <p class="cover__desc">마감할인 빵 중개 플랫폼<br>창업 및 커머스 운영</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- case 1 -->
-      <article class="case section" id="case-1">
+<body class="ap nc-product-final">
+<main class="deck">
+<div class="screen"><section class="pg pg--hero ph" id="top" aria-label="상품 개요">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top" class="on">개요</a><a href="#spec">주요 기능</a><a href="#att-1">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">01 / 17</span></span></header><div class="wrap ph__in"><div class="ph__copy">
+<h1 class="ph__h">조수안</h1><p class="ph__t">고객의 걱정에서 메시지를 찾는<br><em>B2B 브랜드 마케터</em></p><p class="ph__s">분석에서 출발해 직접 만들고, 성과까지 확인합니다.</p>
+<div class="ph__meta"><span><b>9</b>고객 사례</span><span><b>5</b>프로젝트</span><span><b>2022 – 2026</b>경력</span></div></div>
+<figure class="ax"><figcaption class="ax__cap"><b>아키텍처</b><span>How it works</span></figcaption>
+<div class="ax__hd"><span>Input · 고객의 걱정</span><span></span><span class="ax__me">조수안</span><span></span><span>Output · 결과</span></div><div class="ax__r"><span class="ax__in">가격보다 큰 걱정</span><span class="ax__ar"></span><span class="ax__m"><i>01</i>시장 분석</span><span class="ax__ar ax__ar--b"></span><span class="ax__out">상대가 얻는 제안</span></div><div class="ax__r"><span class="ax__in">구경에서 멈춘 반응</span><span class="ax__ar"></span><span class="ax__m"><i>02</i>콘텐츠 제작</span><span class="ax__ar ax__ar--b"></span><span class="ax__out">따라 하는 콘텐츠</span></div><div class="ax__r"><span class="ax__in">감으로 하는 판단</span><span class="ax__ar"></span><span class="ax__m"><i>03</i>성과 확인</span><span class="ax__ar ax__ar--b"></span><span class="ax__out">숫자로 정한 다음 행동</span></div></figure></div></section></div>
+<div class="screen"><section class="pg pg--spec spec" id="spec" aria-label="주요 기능">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec" class="on">주요 기능</a><a href="#att-1">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">02 / 17</span></span></header><div class="wrap"><div class="spec__head"><span class="pill">주요 기능</span><h2 class="spec__h">역량별로 보는 <em>고객 사례</em></h2></div><div class="ft2" id="specBox"><div class="fc"><div class="fc__hd"><span class="fc__no">01</span><h3>B2B 영업</h3></div><div class="fc__ls"><a class="fl" href="#case-1"><span class="fl__n">CASE 1</span><span class="fl__t">7개 파트너사, 현장에서 설득하다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a><a class="fl" href="#case-5"><span class="fl__n">CASE 5</span><span class="fl__t">5곳 편집샵, 손익구조로 설득하다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a></div></div><div class="fc"><div class="fc__hd"><span class="fc__no">02</span><h3>콘텐츠 마케팅</h3></div><div class="fc__ls"><a class="fl" href="#case-3"><span class="fl__n">CASE 3</span><span class="fl__t">운영 위기, 카피라이팅으로 매출 13% 올리다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a><a class="fl" href="#case-9"><span class="fl__n">CASE 9</span><span class="fl__t">일단 매거진 @1dan.mag, 콘텐츠 채널 직접 운영</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a></div></div><div class="fc"><div class="fc__hd"><span class="fc__no">03</span><h3>오프라인 행사</h3></div><div class="fc__ls"><a class="fl" href="#case-2"><span class="fl__n">CASE 2</span><span class="fl__t">오프라인 행사, 전환율 73%를 만들다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a><a class="fl" href="#case-7"><span class="fl__n">CASE 7</span><span class="fl__t">2만 명 마라톤, 러너의 일상에 맞춰 설계하다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a></div></div><div class="fc"><div class="fc__hd"><span class="fc__no">04</span><h3>데이터 분석</h3></div><div class="fc__ls"><a class="fl" href="#case-4"><span class="fl__n">CASE 4</span><span class="fl__t">버려지던 데이터로, 내일 생산량을 예측하다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a><a class="fl" href="#case-6"><span class="fl__n">CASE 6</span><span class="fl__t">SNS Story 기능 재정의, 링크 클릭 200배를 만들다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a><a class="fl" href="#case-8"><span class="fl__n">CASE 8</span><span class="fl__t">AI로 만든 대시보드, 감을 데이터로 바꾸다</span><svg class="go" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></a></div></div></div></div></section></div>
+<div class="screen"><section class="pg pg--proj chap" id="att-1">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">03 / 17</span></span></header><div class="wrap"><p class="pill">PROJECT 1 · 2024.03 – 2025.03</p><h2 class="chap__h">BREADROP<br>소셜벤처 <em>창업</em></h2><p class="chap__s">마감할인 빵 중개 플랫폼 창업 및 커머스 운영</p><div class="pj__cs"><a href="#case-1">CASE 1</a><a href="#case-2">CASE 2</a><a href="#case-3">CASE 3</a><a href="#case-4">CASE 4</a></div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-1">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>1/9</b><span class="pnav__pg pgno">04 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 1</b><span class="pb__p">PROJECT 1</span></span><span class="win__n">1 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>B2B 영업</b><i>CASE 1</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">7개 파트너사,<br>현장에서 설득하다</h3>
           <p class="case__desc reveal">현장 기반 페인포인트 분석과 차별화된 가치 제안으로<br>7개 베이커리 파트너사 입점을 설득한 B2B 세일즈</p>
           <div class="phones reveal">
-            <img class="phone" src="assets/img/p1-b2b-L.webp" alt="브레드랍 서비스 소개 및 이용 매뉴얼 제안서" width="640" height="1283" data-lightbox>
-            <img class="phone" src="assets/img/p1-b2b-R.webp" alt="파트너 베이커리 사장님과의 카카오톡 대화 - 3차 시범운영 종료 감사 인사" width="640" height="1283" data-lightbox>
+            <img class="phone" src="assets/img/p1-b2b-L.webp" alt="브레드랍 서비스 소개 및 이용 매뉴얼 제안서" width="640" height="1283">
+            <img class="phone" src="assets/img/p1-b2b-R.webp" alt="파트너 베이커리 사장님과의 카카오톡 대화 - 3차 시범운영 종료 감사 인사" width="640" height="1283">
           </div>
         </div>
         <div class="case__right">
@@ -190,7 +314,7 @@
             <span class="kv__k fx-text">전략</span>
             <div class="st">
               <div class="st__row st__row--3 st__row--note">
-                <div class="st__card st__card--muted st__stamped"><div class="st__h">처음</div><div class="st__b"><p>수수료를 낮춰 설득</p></div><span class="st__stamp">✕ 차별화 안 됨</span></div>
+                <div class="st__card st__card--muted st__stamped"><div class="st__h">처음</div><div class="st__b"><p>수수료를 낮춰 설득</p></div><span class="st__stamp">× 차별화 안 됨</span></div>
                 <i class="st__arr"></i>
                 <div class="st__pad"><i class="st__rings"></i><p class="st__pad-t">베이커리 하루 근무로 찾은 진짜 페인포인트</p><ul><li>매일 재고 등록 수고</li><li>폐기 손실</li><li>마케팅 여력 부족</li></ul></div>
                 <i class="st__arr"></i>
@@ -211,16 +335,18 @@
           </blockquote>
         </div>
       </article>
-
-      <!-- case 2 -->
-      <article class="case section" id="case-2">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-2">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>2/9</b><span class="pnav__pg pgno">05 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 2</b><span class="pb__p">PROJECT 1</span></span><span class="win__n">2 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>오프라인 행사</b><i>CASE 2</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">오프라인 행사,<br>전환율 73%를 만들다</h3>
           <p class="case__desc reveal">타겟 맞춤형 오프라인 행사를 통해 고객 접점을 확보하고,<br>실구매 전환으로 연결한 마케팅 캠페인</p>
           <div class="phones reveal">
-            <img class="phone" src="assets/img/p1-b2c-event-L.webp" alt="에브리타임 게시글 - 203동 지하 2층에서 간식 무료 나눔 중입니다" width="640" height="1283" data-lightbox>
-            <img class="phone" src="assets/img/p1-b2c-event-R.webp" alt="에브리타임 게시글 - 헐 학문관 앞에서 공짜로 빵 준다, 초간단 퀴즈 풀고 빵 시식하자" width="640" height="1283" data-lightbox>
+            <img class="phone" src="assets/img/p1-b2c-event-L.webp" alt="에브리타임 게시글 - 203동 지하 2층에서 간식 무료 나눔 중입니다" width="640" height="1283">
+            <img class="phone" src="assets/img/p1-b2c-event-R.webp" alt="에브리타임 게시글 - 헐 학문관 앞에서 공짜로 빵 준다, 초간단 퀴즈 풀고 빵 시식하자" width="640" height="1283">
           </div>
         </div>
         <div class="case__right">
@@ -254,16 +380,18 @@
           </blockquote>
         </div>
       </article>
-
-      <!-- case 3 -->
-      <article class="case section" id="case-3">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-3">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>3/9</b><span class="pnav__pg pgno">06 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 3</b><span class="pb__p">PROJECT 1</span></span><span class="win__n">3 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>콘텐츠 마케팅</b><i>CASE 3</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">운영 위기, 카피라이팅으로<br>매출 13% 올리다</h3>
           <p class="case__desc reveal">픽업 시간대 변경이라는 제약을 새로운 가치로 재포지셔닝하여,<br>고객 이탈 위기를 매출 증가로 전환한 캠페인</p>
           <div class="phones reveal">
-            <img class="phone" src="assets/img/p1-b2c-copy-L.webp" alt="인스타그램 게시물 - 수업 사이, 간단하지만 든든하게" width="640" height="1283" data-lightbox>
-            <img class="phone" src="assets/img/p1-b2c-copy-R.webp" alt="인스타그램 게시물 - 브레드랍 등교시간 프로모션, 오전 8-10시 묶음 구매시 10% 추가 할인" width="640" height="1283" data-lightbox>
+            <img class="phone" src="assets/img/p1-b2c-copy-L.webp" alt="인스타그램 게시물 - 수업 사이, 간단하지만 든든하게" width="640" height="1283">
+            <img class="phone" src="assets/img/p1-b2c-copy-R.webp" alt="인스타그램 게시물 - 브레드랍 등교시간 프로모션, 오전 8-10시 묶음 구매시 10% 추가 할인" width="640" height="1283">
           </div>
         </div>
         <div class="case__right">
@@ -298,9 +426,11 @@
           </blockquote>
         </div>
       </article>
-
-      <!-- case 4: 수요 예측 -->
-      <article class="case section" id="case-4">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-4">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>4/9</b><span class="pnav__pg pgno">07 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 4</b><span class="pb__p">PROJECT 1</span></span><span class="win__n">4 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>데이터 분석</b><i>CASE 4</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">버려지던 데이터,<br>AI로 내일 생산량을 예측하다</h3>
@@ -362,31 +492,20 @@
           </blockquote>
         </div>
       </article>
-
-      <!-- ---------- PROJECT 2 (p.8) ---------- -->
-      <section class="cover section" id="project-2">
-        <div class="cover__inner">
-          <div class="cover__text reveal">
-            <p class="cover__eyebrow">PROJECT 2.</p>
-            <h2 class="cover__title fx-text">JOSEPH &amp; STACEY<br><em>글로벌 마케팅</em> 인턴</h2>
-          </div>
-          <div class="cover__num reveal" aria-hidden="true">02</div>
-          <div class="cover__meta reveal">
-            <p class="cover__date">2022.07 - 2022.08</p>
-            <p class="cover__desc">중국 · 일본 시장을 대상으로<br>해외 마케팅 전략 기획 및 실행</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- case 5 -->
-      <article class="case section" id="case-5">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--proj chap" id="att-2">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">08 / 17</span></span></header><div class="wrap"><p class="pill">PROJECT 2 · 2022.07 – 2022.08</p><h2 class="chap__h">JOSEPH &amp; STACEY<br><em>글로벌 마케팅</em> 인턴</h2><p class="chap__s">중국 · 일본 시장을 대상으로 해외 마케팅 전략 기획 및 실행</p><div class="pj__cs"><a href="#case-5">CASE 5</a></div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-5">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>5/9</b><span class="pnav__pg pgno">09 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 5</b><span class="pb__p">PROJECT 2</span></span><span class="win__n">5 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>B2B 영업</b><i>CASE 5</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">5곳 편집샵,<br>손익구조로 설득하다</h3>
           <p class="case__desc reveal">중국 편집샵이 이커머스 시대에도 살아남는 이유를 이해하고,<br>손익 언어로 설득해 대량 구매를 이끌어낸 해외 B2B 세일즈</p>
           <div class="phones reveal">
-            <img class="phone" src="assets/img/p2-b2b-L.webp" alt="샤오홍슈 게시물 - 상하이 편집샵 방문 후기" width="640" height="1283" data-lightbox>
-            <img class="phone" src="assets/img/p2-b2b-R.webp" alt="샤오홍슈 게시물 - Lucky Pleats Knit 신상 입고" width="640" height="1283" data-lightbox>
+            <img class="phone" src="assets/img/p2-b2b-L.webp" alt="샤오홍슈 게시물 - 상하이 편집샵 방문 후기" width="640" height="1283">
+            <img class="phone" src="assets/img/p2-b2b-R.webp" alt="샤오홍슈 게시물 - Lucky Pleats Knit 신상 입고" width="640" height="1283">
           </div>
         </div>
         <div class="case__right">
@@ -417,31 +536,20 @@
           </blockquote>
         </div>
       </article>
-
-      <!-- ---------- PROJECT 3 (p.11) ---------- -->
-      <section class="cover section" id="project-3">
-        <div class="cover__inner">
-          <div class="cover__text reveal">
-            <p class="cover__eyebrow">PROJECT 3.</p>
-            <h2 class="cover__title fx-text">NAVER Z<br><em>콘텐츠 마케팅</em> 인턴</h2>
-          </div>
-          <div class="cover__num reveal" aria-hidden="true">03</div>
-          <div class="cover__meta reveal">
-            <p class="cover__date">2025.04 - 2025.10</p>
-            <p class="cover__desc">글로벌 SNS 채널 운영 및<br>프로모션 · 콘텐츠 기획 지원</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- case 6 -->
-      <article class="case section" id="case-6">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--proj chap" id="att-3">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">10 / 17</span></span></header><div class="wrap"><p class="pill">PROJECT 3 · 2025.04 – 2025.10</p><h2 class="chap__h">NAVER Z<br><em>콘텐츠 마케팅</em> 인턴</h2><p class="chap__s">글로벌 SNS 채널 운영 및 프로모션 · 콘텐츠 기획 지원</p><div class="pj__cs"><a href="#case-6">CASE 6</a></div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-6">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>6/9</b><span class="pnav__pg pgno">11 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 6</b><span class="pb__p">PROJECT 3</span></span><span class="win__n">6 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>데이터 분석</b><i>CASE 6</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">SNS Story 기능 재정의,<br>링크 클릭 200배를 만들다</h3>
           <p class="case__desc reveal">SNS Story 기능 운영과 CTA 최적화를 통해,<br>노출 채널을 앱 유입 전환 채널로 전환한 데이터 기반 실험</p>
           <div class="phones reveal">
-            <img class="phone" src="assets/img/p3-b2c-L.webp" alt="제페토 인스타그램 스토리 - Get Your Porsche CTA" width="640" height="1283" data-lightbox>
-            <img class="phone" src="assets/img/p3-b2c-R.webp" alt="제페토 인스타그램 스토리 - FREE Lucky Box CTA, Dirty Work comeback" width="640" height="1283" data-lightbox>
+            <img class="phone" src="assets/img/p3-b2c-L.webp" alt="네이버제트 인스타그램 스토리 - Get Your Porsche CTA" width="640" height="1283">
+            <img class="phone" src="assets/img/p3-b2c-R.webp" alt="네이버제트 인스타그램 스토리 - FREE Lucky Box CTA, Dirty Work comeback" width="640" height="1283">
           </div>
         </div>
         <div class="case__right">
@@ -454,7 +562,7 @@
             <div class="st">
               <div class="st__row st__row--plain">
                 <div class="st__kpi"><small>Story 업로드</small><div class="st__bars"><span class="st__bar st__bar--old"></span><em>월 1~2회</em></div><div class="st__bars"><span class="st__bar st__bar--new"></span><em class="st__em">주 4~5회</em></div></div>
-                <div class="st__kpi st__kpi--ico"><i class="st__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 15h18M9 5v14M15 5v14"/></svg></i><div><b>도달 대비 CTR</b><small>추적 시트 구축</small></div></div>
+                <div class="st__kpi st__kpi--ctr"><div class="st__ctr" aria-hidden="true"><div class="st__ctr-card"><div class="st__ctr-h"><span>도달</span><span>클릭</span><span class="is-hi">CTR</span></div><div class="st__ctr-r"><i></i><i></i><b style="--w: 34%"></b></div><div class="st__ctr-r"><i></i><i></i><b style="--w: 58%"></b></div><div class="st__ctr-r"><i></i><i></i><b style="--w: 88%"></b></div></div></div><div><b>도달 대비 CTR</b><small>추적 시트 구축</small></div></div>
                 <div class="st__kpi st__kpi--ico"><i class="st__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i><div><b>공식 라이브</b><small>웹 링크 연결</small></div></div>
               </div>
               <div class="st__ab">
@@ -478,31 +586,20 @@
           </blockquote>
         </div>
       </article>
-
-    <!-- ---------- PROJECT 4 ---------- -->
-      <section class="cover section" id="project-4">
-        <div class="cover__inner">
-          <div class="cover__text reveal">
-            <p class="cover__eyebrow">PROJECT 4.</p>
-            <h2 class="cover__title fx-text">F&amp;F<br><em>DX 마케팅</em> 인턴</h2>
-          </div>
-          <div class="cover__num reveal" aria-hidden="true">04</div>
-          <div class="cover__meta reveal">
-            <p class="cover__date">2026.08 - 2026.10</p>
-            <p class="cover__desc">데이터 기반 마케팅 의사결정 체계 구축 및<br>IMC · 브랜드 경험 기획</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- case 7 -->
-      <article class="case section" id="case-7">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--proj chap" id="att-4">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">12 / 17</span></span></header><div class="wrap"><p class="pill">PROJECT 4 · 2026.08 – 2026.10</p><h2 class="chap__h">F&amp;F<br><em>DX 마케팅</em> 인턴</h2><p class="chap__s">데이터 기반 마케팅 의사결정 체계 구축 및 IMC · 브랜드 경험 기획</p><div class="pj__cs"><a href="#case-7">CASE 7</a><a href="#case-8">CASE 8</a></div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-7">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>7/9</b><span class="pnav__pg pgno">13 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 7</b><span class="pb__p">PROJECT 4</span></span><span class="win__n">7 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>오프라인 행사</b><i>CASE 7</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">2만 명 마라톤,<br>러너의 일상에 맞춰 설계하다</h3>
           <p class="case__desc reveal">참가자가 러닝과 웰니스를 즐기는 방식에서 출발해,<br>동선부터 사은품까지 모든 요소를 설계한 마라톤 스폰서십</p>
           <div class="phones reveal">
-            <img class="phone" src="assets/img/fnf-ig-post.webp" alt="디스커버리 RUN & FIT 인스타그램 콘텐츠" width="640" height="1283" data-lightbox>
-            <div class="phone phone--video"><img class="phone__back" src="assets/img/phone-back.webp" alt="" width="634" height="1300"><img class="phone__poster" src="assets/video/fnf-run-poster.webp" alt="" width="540" height="960"><video src="assets/video/fnf-run.mp4" muted loop playsinline preload="metadata" aria-label="디스커버리 RUN & FIT 현장 릴스 영상"></video><img class="phone__frame" src="assets/img/phone-frame.webp" alt="" width="634" height="1300"></div>
+            <img class="phone" src="assets/img/fnf-ig-post.webp" alt="디스커버리 RUN & FIT 인스타그램 콘텐츠" width="640" height="1283">
+            <div class="phone phone--video"><img class="phone__back" src="assets/img/phone-back.webp" alt="" width="634" height="1300"><img class="phone__poster" src="assets/video/fnf-run-poster.webp" alt="" width="540" height="960"><video src="assets/video/fnf-run.mp4" poster="assets/video/fnf-run-poster.webp" muted loop playsinline preload="metadata" aria-label="디스커버리 RUN & FIT 현장 릴스 영상"></video><img class="phone__frame" src="assets/img/phone-frame.webp" alt="" width="634" height="1300"></div>
           </div>
         </div>
         <div class="case__right">
@@ -541,9 +638,11 @@
           </blockquote>
         </div>
       </article>
-
-      <!-- case 8: 대시보드 -->
-      <article class="case section" id="case-8">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-8">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>8/9</b><span class="pnav__pg pgno">14 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 8</b><span class="pb__p">PROJECT 4</span></span><span class="win__n">8 / 9</span></div>
+<article class="case section">
         <span class="case__cat"><b>데이터 분석</b><i>CASE 8</i></span>
         <div class="case__left">
           <h3 class="case__title reveal fx-text">AI로 만든 대시보드,<br>감을 데이터로 바꾸다</h3>
@@ -605,8 +704,8 @@
             <div class="st">
               <div class="st__merge">
                 <ul class="st__src st__src--ico"><li><i class="st__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8 8.5l2.5 6M16 8.5l-2.5 6M8.5 7h7"/></svg></i>사내 지식그래프</li><li><i class="st__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></i>네이버 검색</li><li><i class="st__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.5 3.5 3.5 0 0 1 0 6.5z"/></svg></i>날씨</li><li><i class="st__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.5" cy="7.5" r="1" fill="currentColor"/></svg></i>인스타그램</li></ul>
-                <i class="st__brace"></i>
-                <div class="st__dash"><div class="st__dash-bar"><i></i><i></i><i></i><b>한 화면</b></div><div class="st__dash-body"><div class="st__dash-tiles"><span></span><span></span><span></span></div><svg class="st__dash-chart" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C 30 44, 50 46, 70 38 S 110 20, 130 24 S 170 12, 200 8" fill="none" stroke="#1F5BFF" stroke-width="2.5"/><path d="M0 52 C 30 48, 55 50, 80 44 S 120 36, 140 34 S 175 28, 200 26" fill="none" stroke="#B4BDD6" stroke-width="2" stroke-dasharray="4 4"/></svg><div class="st__dash-chips"><span>↻ 매일 자동 갱신</span><span class="st__chip--navy">✦ AI 에이전트</span></div></div></div>
+                <svg class="st__into" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12.5 C 24 12.5, 16 50, 40 50"/><path d="M0 37.5 C 24 37.5, 16 50, 40 50"/><path d="M0 62.5 C 24 62.5, 16 50, 40 50"/><path d="M0 87.5 C 24 87.5, 16 50, 40 50"/></svg>
+                <div class="st__dash"><div class="st__dash-bar"><i></i><i></i><i></i><b>한 화면</b></div><div class="st__dash-body"><div class="st__dash-tiles"><span></span><span></span><span></span></div><svg class="st__dash-chart" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C 30 44, 50 46, 70 38 S 110 20, 130 24 S 170 12, 200 8" fill="none" stroke="#1F5BFF" stroke-width="2.5"/><path d="M0 52 C 30 48, 55 50, 80 44 S 120 36, 140 34 S 175 28, 200 26" fill="none" stroke="#B4BDD6" stroke-width="2" stroke-dasharray="4 4"/></svg><div class="st__dash-chips"><span>↻ 매일 자동 갱신</span><span class="st__chip--navy">◆ AI 에이전트</span></div></div></div>
                 <i class="st__arr"></i>
                 <div class="st__card st__card--navy"><div class="st__h">바로 반영</div><div class="st__b"><p class="st__t">다음 카테고리 조정</p><p class="st__adj"><s>경량</s><span>→</span><em>숏 다운</em></p></div></div>
               </div>
@@ -625,24 +724,13 @@
           </blockquote>
         </div>
       </article>
-
-      <!-- ---------- PROJECT 5 ---------- -->
-      <section class="cover section" id="project-5">
-        <div class="cover__inner">
-          <div class="cover__text reveal">
-            <p class="cover__eyebrow">PROJECT 5.</p>
-            <h2 class="cover__title fx-text">일단 매거진<br><em>@1dan.mag</em> 운영</h2>
-          </div>
-          <div class="cover__num reveal" aria-hidden="true">05</div>
-          <div class="cover__meta reveal">
-            <p class="cover__date">2025 - 현재</p>
-            <p class="cover__desc">인스타그램 매거진 채널<br>기획 · 콘텐츠 제작 · 채널 운영</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- case 9: 일단 매거진 -->
-      <article class="case section case--mag" id="case-9">
+</div></div></section></div>
+<div class="screen"><section class="pg pg--proj chap" id="att-5">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">15 / 17</span></span></header><div class="wrap"><p class="pill">PROJECT 5 · 2025 – 현재</p><h2 class="chap__h">일단 매거진<br><em>@1dan.mag</em> 운영</h2><p class="chap__s">인스타그램 매거진 채널 기획 · 콘텐츠 제작 · 채널 운영</p><div class="pj__cs"><a href="#case-9">CASE 9</a></div></div></section></div>
+<div class="screen"><section class="pg pg--case win" id="case-9">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1" class="on">고객 사례</a><a href="#end">활용 툴</a></nav><span class="pnav__r">고객 사례 <b>9/9</b><span class="pnav__pg pgno">16 / 17</span></span></header><div class="wrap"><div class="win__frame">
+<div class="win__bar"><span class="pb"><b>고객 사례 9</b><span class="pb__p">PROJECT 5</span></span><span class="win__n">9 / 9</span></div>
+<article class="case section case--mag">
         <span class="case__cat"><b>콘텐츠 마케팅</b><i>CASE 9</i></span>
         <div class="mag__main">
           <h3 class="case__title reveal fx-text">일단 매거진<br><span class="mag__handle">@1dan.mag</span></h3>
@@ -650,48 +738,127 @@
           <a class="mag__link reveal" href="https://www.instagram.com/1dan.mag/" target="_blank" rel="noopener">인스타그램에서 보기 <span aria-hidden="true">↗</span></a>
           <div class="mag__row phones reveal">
             <div class="phone phone--car" data-n="7" data-key="chanelf" data-full="1" role="img" aria-label="일단 매거진 게시물 - 샤넬은 예쁜 여자를 좋아한다"><canvas class="car__cv" width="584" height="1200"></canvas></div>
-            <div class="phone phone--car" data-n="9" data-key="playlist" role="img" aria-label="일단 매거진 게시물 - goodvibespeople.mp3 플레이리스트"><canvas class="car__cv" width="584" height="1200"></canvas><div class="car__dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-            <div class="phone phone--car" data-n="7" data-key="ewha" data-full="1" role="img" aria-label="일단 매거진 게시물 - 이대생이 말아주는 이대 맛집 6곳"><canvas class="car__cv" width="584" height="1200"></canvas></div>
-            <img class="phone" src="assets/img/ig-reel.webp" alt="일단 매거진 릴스 - 갖고 다니는 립 제품" width="584" height="1200" data-lightbox>
+            <div class="phone phone--car" data-n="9" data-key="playlist" data-start="2" role="img" aria-label="일단 매거진 게시물 - goodvibespeople.mp3 플레이리스트"><canvas class="car__cv" width="584" height="1200"></canvas><div class="car__dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="phone phone--car" data-n="7" data-key="ewha" data-start="2" data-full="1" role="img" aria-label="일단 매거진 게시물 - 이대생이 말아주는 이대 맛집 6곳"><canvas class="car__cv" width="584" height="1200"></canvas></div>
+            <img class="phone" src="assets/img/ig-reel.webp" alt="일단 매거진 릴스 - 갖고 다니는 립 제품" width="584" height="1200">
           </div>
         </div>
         <div class="mag__side reveal">
-          <img class="phone mag__profile" src="assets/img/ig-profile.webp" alt="일단 매거진 인스타그램 프로필 - 게시물 22, 팔로워 701, 최근 30일 조회 58.6만" width="974" height="2000" data-lightbox>
+          <img class="phone mag__profile" src="assets/img/ig-profile.webp" alt="일단 매거진 인스타그램 프로필 - 게시물 22, 팔로워 701, 최근 30일 조회 58.6만" width="974" height="2000">
         </div>
       </article>
+</div></div></section></div>
+<div class="screen"><section class="pg pg--end faq" id="end">
+<header class="pnav"><a class="pnav__l" href="#top"><b>조수안</b><span>B2B Brand Marketer</span></a><nav class="pnav__m"><a href="#top">개요</a><a href="#spec">주요 기능</a><a href="#att-1">고객 사례</a><a href="#end" class="on">활용 툴</a></nav><span class="pnav__r"><span class="pnav__pg pgno">17 / 17</span></span></header><div class="wrap"><div class="faq__head"><span class="pill">활용 툴</span><h2 class="faq__h">감사합니다!</h2></div><div class="faq__g"><div class="fq"><p class="fq__q">디자인 · 영상</p><div class="tl"><i>Figma</i><i>Photoshop</i><i>Premiere</i><i>CapCut</i></div></div><div class="fq"><p class="fq__q">AI</p><div class="tl"><i>Claude Code</i><i>Google AI Studio</i><i>Higgsfield</i><i>ChatGPT Codex</i></div></div></div><h2 class="faq__end">다음 고객 사례는,<br><em>네이버클라우드에서</em> 만들고 싶습니다.</h2></div></section></div>
+</main>
+<script>
+{
 
-    </div>
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduce = true, DECKW = 1600;
+  /* the final state of every case animation, right away */
+  $$('.reveal, .phones, .laptop-slot').forEach(x => x.classList.add('is-visible'));
+  $$('.fx-text').forEach(x => x.classList.add('is-instant', 'is-on'));
+  $$('.win').forEach(x => x.classList.add('is-open'));
+  /* screen preview: scale the deck to the window (print and PDF use it 1:1) */
+  /* web: one page = one screen. wide screens scale the page to fit the window; phone · tablet (<= 1100px) stack the pages at their own height */
+  const fitScreen = () => {
+    const cw = document.documentElement.clientWidth, ih = innerHeight, r = document.documentElement.style;
+    if (innerWidth <= 1100) { r.removeProperty('--s'); r.removeProperty('--x'); r.removeProperty('--sh'); return; }   // phone · tablet: pages flow at their own height (CSS)
+    const s = Math.min(cw / DECKW, ih / 900);
+    r.setProperty('--s', s); r.setProperty('--x', ((cw - DECKW * s) / 2) + 'px'); r.setProperty('--sh', ih + 'px');
+  };
+  addEventListener('resize', fitScreen); fitScreen();
 
-    <!-- ===================== CONTACT (p.13) ===================== -->
-    <section class="contact section" id="contact">
-      <div class="contact__inner">
-        <h2 class="contact__title reveal fx-text">감사합니다!</h2>
-        <div class="contact__box reveal">
-          <p class="contact__label">활용 툴</p>
-          <div class="contact__row"><span class="contact__group">디자인 · 영상</span><span class="tool">Figma</span><span class="tool">Photoshop</span><span class="tool">Premiere</span><span class="tool">CapCut</span></div>
-          <div class="contact__row"><span class="contact__group">AI</span><span class="tool">Claude Code</span><span class="tool">Google AI Studio</span><span class="tool">Higgsfield</span><span class="tool">ChatGPT Codex</span></div>
-        </div>
-      </div>
-    </section>
+  /* each case window and the spec sheet fit one screen: the body is scaled down (never up), and a negative
+     bottom margin keeps the layout height in step with what is drawn, so the window frame hugs it */
+  const NAV = 46, PH = 900;
+  function fitOne(el, avail) {
+    el.classList.add('fit'); el.style.transform = ''; el.style.width = ''; el.style.marginBottom = ''; el.style.marginLeft = ''; el.style.marginRight = ''; el.style.flexShrink = '';
+    if (innerWidth <= 1100) return;   // phone · tablet: nothing is scaled, the case stacks (apple/ rules in style.css)
+    const host = el.parentElement, hostW = host.clientWidth, w = el.clientWidth;   // w: the box's own width, gutters included
+    let z = Math.min(1, avail / el.offsetHeight);
+    if (z >= 1) return;
+    // wider at 1:1 so it reads at the same width once scaled; as a flex item it must not shrink back, and it sits where the box sat
+    const place = () => { el.style.flexShrink = '0'; el.style.width = (w / z) + 'px'; el.style.marginLeft = ((hostW - w) / 2) + 'px'; el.style.marginRight = '0'; };
+    place();
+    for (let i = 0; i < 3; i++) { const nz = Math.min(1, avail / el.offsetHeight); if (Math.abs(nz - z) < 0.002) break; z = nz; place(); }   // the wider column reflows the text; settle on a stable z
+    z = Math.min(z, avail / el.offsetHeight);               // never taller than the room, whatever the last reflow did
+    const h = el.offsetHeight;
+    el.style.transform = `scale(${z.toFixed(4)})`; el.style.marginBottom = (-(h - h * z)).toFixed(1) + 'px';
+  }
+  function fitAll() {
+    $$('.win').forEach(w => { const bar = $('.win__bar', w), cs = $('.case', w); if (!cs) return; fitOne(cs, PH - NAV - 48 - (bar ? bar.offsetHeight : 0) - 2); });
+    const sp = $('.spec'); if (sp) { const cs = getComputedStyle(sp); fitOne($('.wrap', sp), PH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2); }
+  }
+  let fitT; const scheduleFit = () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 60); };
+  addEventListener('resize', scheduleFit); addEventListener('load', scheduleFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+  fitAll(); [300, 1200, 3000].forEach(ms => setTimeout(fitAll, ms));
 
-  </main>
+  /* magazine carousels: base screen + slides (clipped to the post block) + frame, drawn in one canvas */
+  $$('.phone--car').forEach(ph => {
+    const cv = $('.car__cv', ph), ctx = cv.getContext('2d'), dots = $$('.car__dots i', ph), key = ph.dataset.key;
+    let n = +ph.dataset.n;
+    const FULL = ph.dataset.full === '1';
+    const BLOCK = { x: 24, y: 244, w: 533, h: 666 };
+    const SCREEN = { x: 26, y: 23, w: 532, h: 1154, r: 76 };
+    const IG_DOTS = { top: 0.828, bottom: 0.853, mid: 0.8415 };
+    const IG_POST = { top: 389 / 2000, bottom: 1538 / 2000 };
+    const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+    let base = null, frame = null, slides = [], i = Math.max(0, (+ph.dataset.start || 1) - 1), prog = 0, animStart = 0, timer = null, ready = false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    function size() { const w = ph.clientWidth, h = ph.clientHeight; if (!w) return; if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); } }
+    function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function drawFull(sx, sy) {
+      const bx = SCREEN.x * sx, by = SCREEN.y * sy, bw = SCREEN.w * sx, bh = SCREEN.h * sy;
+      ctx.save(); roundRect(bx, by, bw, bh, SCREEN.r * sx); ctx.clip();
+      const fit = im => { const s = Math.max(bw / im.width, bh / im.height); return { w: im.width * s, h: im.height * s }; };
+      const cur = slides[i], nxt = slides[(i + 1) % n];
+      const put = (im, dx) => { if (!im) return; if (im.width === 584 && im.height === 1200) { ctx.drawImage(im, dx - bx, 0, cv.width, cv.height); return; } const f = fit(im); ctx.drawImage(im, dx + (bw - f.w) / 2, by, f.w, f.h); };
+      put(slides[0], bx);
+      const shotH = bw * (2000 / 920);
+      const py0 = by + shotH * IG_POST.top, py1 = by + shotH * IG_POST.bottom;
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, py0, bw, py1 - py0); ctx.clip();
+      if (prog > 0 && nxt) { put(cur, bx - bw * prog); put(nxt, bx + bw * (1 - prog)); } else put(cur, bx);
+      ctx.restore();
+      const y0 = by + shotH * IG_DOTS.top, y1 = by + shotH * IG_DOTS.bottom, ym = by + shotH * IG_DOTS.mid;
+      ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * 0.25, y0, bw * 0.5, y1 - y0);
+      const rad = 3.4 * sx, gap = 13 * sx, x0 = bx + bw / 2 - (n - 1) * gap / 2;
+      for (let k = 0; k < n; k++) { const on = k === i; ctx.beginPath(); ctx.arc(x0 + k * gap, ym, on ? rad * 1.3 : rad, 0, Math.PI * 2); ctx.fillStyle = on ? '#1F5BFF' : '#D5D9E3'; ctx.fill(); }
+      ctx.restore();
+    }
+    function draw() {
+      if (!ready) return; size();
+      const sx = cv.width / 584, sy = cv.height / 1200;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      if (FULL) { drawFull(sx, sy); ctx.drawImage(frame, 0, 0, cv.width, cv.height); return; }
+      ctx.drawImage(base, 0, 0, cv.width, cv.height);
+      const bx = Math.floor(BLOCK.x * sx), by = Math.floor(BLOCK.y * sy);
+      const bw = Math.ceil((BLOCK.x + BLOCK.w) * sx) - bx, bh = Math.ceil((BLOCK.y + BLOCK.h) * sy) - by;
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+      const cur = slides[i], nxt = slides[(i + 1) % n];
+      if (prog > 0 && nxt) { ctx.drawImage(cur, bx - bw * prog, by - 1, bw, bh + 2); ctx.drawImage(nxt, bx + bw * (1 - prog), by - 1, bw, bh + 2); }
+      else if (cur) ctx.drawImage(cur, bx, by - 1, bw, bh + 2);
+      ctx.restore();
+      ctx.drawImage(frame, 0, 0, cv.width, cv.height);
+      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+    }
+    function step(now) { const k = Math.min(1, (now - animStart) / 550); prog = 1 - Math.pow(1 - k, 3); draw(); if (k < 1) requestAnimationFrame(step); else { prog = 0; i = (i + 1) % n; draw(); } }
+    const next = () => { if (prog === 0) { animStart = performance.now(); prog = 0.0001; requestAnimationFrame(step); } };
+    const start = () => { if (timer || reduce) return; timer = setInterval(next, 2800); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    Promise.all([FULL ? Promise.resolve(null) : load(`assets/img/scr2-${key}.webp`), load('assets/img/phone-frame-sm.webp'), ...Array.from({ length: n }, (_, k) => load(`assets/img/car/${key}-${k + 1}.webp`))]).then(imgs => {
+      base = imgs[0]; frame = imgs[1]; slides = imgs.slice(2);
+      if (FULL) { slides = slides.filter(Boolean); n = slides.length; }
+      ready = !!((FULL || base) && frame && slides[0]); draw();
+      new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), { threshold: 0.3 }).observe(ph);
+    });
+    new ResizeObserver(() => draw()).observe(ph);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  });
 
-  <footer class="footer">
-    <span>© 2026 Suanne Cho. 2022 - 2026 PORTFOLIO</span>
-  </footer>
-
-  <!-- 라이트박스 -->
-  <div class="lightbox" id="lightbox" aria-hidden="true">
-    <button class="lightbox__close" id="lightboxClose" aria-label="닫기">×</button>
-    <img class="lightbox__img" id="lightboxImg" src="" alt="">
-    <p class="lightbox__cap" id="lightboxCap"></p>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/Flip.min.js"></script>
-  <script src="assets/main.js?v=202611171100"></script>
-  <script data-goatcounter="https://suanne.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+}
+</script>
 </body>
 </html>
