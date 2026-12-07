@@ -23,6 +23,7 @@ assets/portfolio.pdf  # 원본 PDF
 naverworks/           # 네이버웍스 버전 (결재 문서 컨셉, 17쪽 · 데스크톱은 한 쪽이 한 화면, 폰·태블릿은 세로로 흐름)
 navercloud/           # 네이버클라우드 버전 (상품 소개 페이지 컨셉, 17쪽 · 같은 구성)
 navercloud-v1/        # 이전 네이버클라우드 사이트 (보존용)
+ask-ai/               # AI에게 묻기 버전 (AI에게 조수안에 대해 묻는 대화 컨셉, 17쪽)
 .github/workflows/    # GitHub Pages 자동 배포
 DESIGN.md             # 디자인 시스템 문서 (색·타이포·컴포넌트·모션 규칙)
 ```
