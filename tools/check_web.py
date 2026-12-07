@@ -6,7 +6,7 @@ usage: python3 -m http.server 8000   (저장소 루트에서, 다른 터미널)
 
 보는 것 (폴더마다)
  데스크톱 1280×720 · 1440×900 · 1920×1080
-   - 쪽이 17개이고(.screen > section.pg), 쪽마다 .screen이 정확히 한 화면 크기(창 폭 × 창 높이)인지
+   - 쪽이 18개이고(.screen > section.pg), 쪽마다 .screen이 정확히 한 화면 크기(창 폭 × 창 높이)인지
    - 가로 스크롤이 생기지 않는지
    - 쪽마다 화면 캡처 → shots/<폴더>/<폭>/NN.png  (reference PDF와 나란히 비교할 것)
  모바일·태블릿 390×844 · 768×1024
@@ -38,7 +38,8 @@ async def run(folder):
     src = (ROOT / folder / 'index.html').read_text(encoding='utf-8')
     cmap = TTFont(str(ROOT / folder / 'assets/fonts/pretendard-sub.woff2')).getBestCmap()
     text = H.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<script.*?</script>|<style.*?</style>', '', src, flags=re.S)))
-    miss = ''.join(sorted({c for c in text if not c.isspace() and ord(c) not in cmap}))
+    NOT_IN_PRETENDARD = set('✦')   # Pretendard has no glyph for these at all (so no subset can): the system symbol font draws them, as on the apple page
+    miss = ''.join(sorted({c for c in text if not c.isspace() and ord(c) not in cmap and c not in NOT_IN_PRETENDARD}))
     check(not miss, f'{folder}: 폰트 서브셋에 없는 글자 ' + (repr(miss) if miss else '없음'))
     check('제페토' not in src, f"{folder}: '제페토' 없음")
     async with async_playwright() as p:
@@ -71,7 +72,7 @@ async def run(folder):
             if (vw, vh) in DESK:
                 n = len(info['pages'])
                 odd = [i + 1 for i, (w, h) in enumerate(info['pages']) if abs(w - vw) > 1 or abs(h - vh) > 1]
-                check(n == 17 and not odd, f'{tag}: 17쪽이 전부 한 화면 크기 (쪽 {n}개' + (f', 크기 다른 쪽 {odd}' if odd else '') + ')')
+                check(n == 18 and not odd, f'{tag}: 18쪽이 전부 한 화면 크기 (쪽 {n}개' + (f', 크기 다른 쪽 {odd}' if odd else '') + ')')
                 for i in range(n):
                     await pg.evaluate(f'document.querySelectorAll(".screen")[{i}].scrollIntoView({{block: "start"}})')
                     await pg.wait_for_timeout(250)
