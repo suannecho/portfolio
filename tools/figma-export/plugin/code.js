@@ -48,17 +48,33 @@ function effects(node, list) {
   if (!list || !list.length) return;
   node.effects = list.map(s => s.type === 'LAYER_BLUR' ? { type: 'LAYER_BLUR', radius: s.blur, visible: true } : { type: s.inset ? 'INNER_SHADOW' : 'DROP_SHADOW', color: { r: s.color.r, g: s.color.g, b: s.color.b, a: s.color.a }, offset: { x: s.x, y: s.y }, radius: s.blur, spread: s.spread || 0, visible: true, blendMode: 'NORMAL' });
 }
-function place(node, n, px, py, keepSize) {
+// Geometry contract (walker.js): a node with `rot` is rotated in the page (cumulative CSS angle, clockwise) and
+// gives its true centre cx,cy and unrotated size w,h; a node without `rot` is drawn as its parent sees it, in the
+// parent's own (unrotated) space. P is the parent's geometry: rot, true centre cx,cy, size w,h and ux,uy = the
+// top-left of its unrotated space. Children are therefore localised here, so a child of a tilted stamp or pin keeps
+// only its own extra tilt instead of the parent's rotation applied twice.
+function geom(n, P) {
   const w = Math.max(0.01, n.w), h = Math.max(0.01, n.h);
-  if (!keepSize && (node.type !== 'TEXT' || !n.nowrap)) { try { node.resize(w, h); } catch (e) { /* svg frames keep their size */ } }
-  if (n.rot) { // CSS rotates clockwise; Figma's relativeTransform rotates about the node's own top-left
-    const r = -n.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
-    const x = n.cx - (c * w / 2 + s * h / 2) - px, y = n.cy - (-s * w / 2 + c * h / 2) - py;
-    node.relativeTransform = [[c, s, x], [-s, c, y]];
-  } else { node.x = n.x - px; node.y = n.y - py; }
+  if (n.rot) return { rot: n.rot, cx: n.cx, cy: n.cy, w, h, ux: n.ux != null ? n.ux : n.cx - w / 2, uy: n.uy != null ? n.uy : n.cy - h / 2 };
+  const th = (P.rot || 0) * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+  const du = n.x + w / 2 - (P.ux + P.w / 2), dv = n.y + h / 2 - (P.uy + P.h / 2);
+  return { rot: P.rot || 0, cx: P.cx + du * c - dv * s, cy: P.cy + du * s + dv * c, w, h, ux: n.x, uy: n.y };
+}
+function place(node, n, P, keepSize) {
+  const g = geom(n, P);
+  if (!keepSize && (node.type !== 'TEXT' || !n.nowrap)) { try { node.resize(g.w, g.h); } catch (e) { /* svg frames keep their size */ } }
+  if (!n.rot) { node.x = g.ux - P.ux; node.y = g.uy - P.uy; return; }
+  const aw = node.width > 0 ? node.width : g.w, ah = node.height > 0 ? node.height : g.h; // auto-sized text: centre the real box
+  const tp = (P.rot || 0) * Math.PI / 180, cp = Math.cos(tp), sp = Math.sin(tp);
+  const dx = g.cx - P.cx, dy = g.cy - P.cy;
+  const lx = cp * dx + sp * dy + P.w / 2, ly = -sp * dx + cp * dy + P.h / 2; // centre in the parent's local space
+  const lrot = g.rot - (P.rot || 0);
+  if (Math.abs(lrot) < 0.01) { node.x = lx - aw / 2; node.y = ly - ah / 2; return; }
+  const r = -lrot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); // CSS rotates clockwise; Figma's relativeTransform rotates about the node's own top-left
+  node.relativeTransform = [[c, s, lx - (c * aw / 2 + s * ah / 2)], [-s, c, ly - (-s * aw / 2 + c * ah / 2)]];
 }
 
-async function build(n, parent, px, py) {
+async function build(n, parent, P) {
   let node = null;
   if (n.type === 'frame' || n.type === 'rect') {
     node = n.type === 'frame' ? figma.createFrame() : figma.createRectangle();
@@ -66,23 +82,20 @@ async function build(n, parent, px, py) {
     if (n.type === 'frame') node.clipsContent = !!n.clip;
     fills(node, n.fills); strokes(node, n); radius(node, n.radius); effects(node, n.effects);
     node.opacity = n.opacity == null ? 1 : n.opacity;
-    place(node, n, px, py);
-    if (n.children && n.children.length) {
-      const ax = n.rot ? n.cx - n.w / 2 : n.x, ay = n.rot ? n.cy - n.h / 2 : n.y;
-      for (const c of n.children) await build(c, node, ax, ay);
-    }
+    place(node, n, P);
+    if (n.children && n.children.length) { const G = geom(n, P); for (const c of n.children) await build(c, node, G); }
   } else if (n.type === 'image') {
     const im = images[n.src];
-    if (im && im.kind === 'svg') { node = svgNode(im.text, n, parent, px, py); }
+    if (im && im.kind === 'svg') { node = svgNode(im.text, n, parent, P); }
     else {
       node = figma.createRectangle(); parent.appendChild(node); node.name = n.name;
       const h = n.src ? imageHash(n.src) : null;
       node.fills = h ? [{ type: 'IMAGE', scaleMode: n.scaleMode || 'FILL', imageHash: h }] : (n.fills || []).map(paint).filter(Boolean);
       radius(node, n.radius); effects(node, n.effects); node.opacity = n.opacity == null ? 1 : n.opacity;
-      place(node, n, px, py);
+      place(node, n, P);
     }
   } else if (n.type === 'svg') {
-    node = svgNode(n.svg, n, parent, px, py);
+    node = svgNode(n.svg, n, parent, P);
   } else if (n.type === 'text') {
     if (!n.text || !n.runs || !n.runs.length) return;
     node = figma.createText(); parent.appendChild(node); node.name = n.name;
@@ -104,7 +117,7 @@ async function build(n, parent, px, py) {
     }
     if (n.fills) { const f = n.fills.map(paint).filter(Boolean); if (f.length) node.fills = f; }
     node.opacity = n.opacity == null ? 1 : n.opacity;
-    place(node, n, px, py);
+    place(node, n, P);
   }
   return node;
 }
@@ -115,11 +128,11 @@ function decoColor(node, a, b, c) {
   const tries = [{ value: { type: 'SOLID', color: rgb(c), opacity: c.a } }, { value: { r: c.r, g: c.g, b: c.b, a: c.a } }];
   for (const v of tries) { try { node.setRangeTextDecorationColor(a, b, v); return; } catch (e) { warnOnce('deco-color ' + JSON.stringify(v).slice(0, 40), e); } }
 }
-function svgNode(svg, n, parent, px, py) {
+function svgNode(svg, n, parent, P) {
   let node;
   try { node = figma.createNodeFromSvg(svg); } catch (e) { say('  SVG 실패: ' + n.name + ' ' + e.message); return null; }
   parent.appendChild(node); node.name = n.name; node.opacity = n.opacity == null ? 1 : n.opacity;
-  place(node, n, px, py, true);
+  place(node, n, P, true);
   return node;
 }
 
@@ -149,7 +162,7 @@ async function buildSite(data, replace) {
   const cols = 4; let i = 0;
   for (const root of data.roots) {
     const x = data.layout === 'grid' ? (i % cols) * (root.w + GAP) : 0, y = data.layout === 'grid' ? Math.floor(i / cols) * (root.h + GAP) : (root.docY || 0);
-    const frame = await build(Object.assign({}, root, { x: 0, y: 0, rot: 0 }), parent, 0, 0);
+    const frame = await build(Object.assign({}, root, { x: 0, y: 0, rot: 0 }), parent, { rot: 0, cx: root.w / 2, cy: root.h / 2, w: root.w, h: root.h, ux: 0, uy: 0 });
     frame.x = x; frame.y = y0 + y;
     say(`  ${root.name} (${count(root)} 레이어)`); i++;
     await new Promise(r => setTimeout(r, 0));

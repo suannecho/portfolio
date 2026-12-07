@@ -52,7 +52,7 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" python3 to
 | `linear/radial-gradient` 배경 | Figma gradient (각도·중심·반경 환산) |
 | 무늬 배경(`background-size` 반복, repeating-gradient) | 그 요소만 스크린샷해 이미지 채우기 |
 | `::before/::after` (절대 위치, 목록 번호·체크 원, `◆` 글머리, 회전한 ✓ 체크) | 프레임/텍스트로 복원, `transform`의 회전·배율 유지 |
-| `transform: rotate/scale` | 회전·배율 반영 (글자 크기도 배율 적용) |
+| `transform: rotate/scale` | 회전·배율 반영 (글자 크기도 배율 적용). 회전한 요소 안의 글자·pseudo·자식은 회전 전 상자 기준으로 자리를 재고, 플러그인이 부모 프레임 안에서 자기 각도만큼만 돌려 둠 (도장·확인 원·지도 핀) |
 | `filter: blur` | Layer blur |
 
 한계 (알고 쓰면 됨)

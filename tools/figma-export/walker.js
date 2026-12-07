@@ -274,13 +274,13 @@
     const node = { type: 'frame', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), opacity: px(st.opacity), clip: ['hidden', 'clip', 'auto', 'scroll'].includes(st.overflowX) || ['hidden', 'clip', 'auto', 'scroll'].includes(st.overflowY), children: [] };
     const bg = clipsText(st) ? { fills: [], raster: false, extra: [] } : backgrounds(el, st, w, h, scale); node.fills = bg.fills;
     if (bg.raster) { node.raster = state.rasters.push(el) - 1; }
+    if (Math.abs(rot) > 0.01) { node.rot = r3(rot); const ow = el.offsetWidth * scale, oh = el.offsetHeight * scale; node.w = r3(ow); node.h = r3(oh); node.cx = r3(r.left + r.width / 2 - origin.x); node.cy = r3(r.top + r.height / 2 - origin.y); node.x = node.ux = r3(node.cx - ow / 2); node.y = node.uy = r3(node.cy - oh / 2); }
     for (const e of bg.extra) node.children.push({ type: 'rect', name: name + ' bg', x: r3(node.x + e.x), y: r3(node.y + e.y), w: e.w, h: e.h, fills: [e.fill], radius: [0, 0, 0, 0], opacity: 1 });
     node.radius = radii(st, w / scale, h / scale).map(v => r3(v * scale));
     const b = borders(st); if (b.stroke) node.stroke = { w: r3(b.stroke.w * scale), c: b.stroke.c, dash: b.stroke.dash, align: 'INSIDE' }; if (b.sides) node.sides = b.sides;
     const o = outline(st); if (o) { if (node.stroke) node.outline = o; else node.stroke = { w: r3(o.w * scale), c: o.c, align: o.offset < 0 ? 'INSIDE' : 'OUTSIDE' }; }
     node.effects = shadows(st.boxShadow).map(s => ({ ...s, x: r3(s.x * scale), y: r3(s.y * scale), blur: r3(s.blur * scale), spread: r3(s.spread * scale) }));
     const bm = (st.filter || '').match(/blur\(([\d.]+)px\)/); if (bm) node.effects.push({ type: 'LAYER_BLUR', blur: r3(parseFloat(bm[1]) * scale) });
-    if (Math.abs(rot) > 0.01) { node.rot = r3(rot); const ow = el.offsetWidth * scale, oh = el.offsetHeight * scale; node.w = r3(ow); node.h = r3(oh); node.cx = r3(r.left + r.width / 2 - origin.x); node.cy = r3(r.top + r.height / 2 - origin.y); }
     return node;
   }
   function triangleSvg(st, name, ax, ay, scale, opacity) {
@@ -297,10 +297,13 @@
   }
   function measure(text, st) { const c = measure.c || (measure.c = document.createElement('canvas').getContext('2d')); c.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`; return c.measureText(text).width; }
   function pad(st, scale) { return { t: px(st.paddingTop) * scale + px(st.borderTopWidth) * scale, r: px(st.paddingRight) * scale + px(st.borderRightWidth) * scale, b: px(st.paddingBottom) * scale + px(st.borderBottomWidth) * scale, l: px(st.paddingLeft) * scale + px(st.borderLeftWidth) * scale }; }
-  function pseudoNodes(el, which, st0, r0, origin, scale) {
+  function pseudoNodes(el, which, st0, r0, origin, scale, rot = 0) {
     const st = cs(el, which); if (!st.content || st.content === 'none' || st.content === 'normal') return [];
     if (st.display === 'none') return [];
-    const w0 = r0.width, h0 = r0.height; let w = px(st.width), h = px(st.height), x, y;
+    const tilted = Math.abs(rot) > 0.01; // the element is rotated: r0 is its rotated bounding box, so work in the unrotated box (same centre, offset size)
+    const C = { x: r0.left + r0.width / 2 - origin.x, y: r0.top + r0.height / 2 - origin.y };
+    const w0 = tilted ? el.offsetWidth * scale : r0.width, h0 = tilted ? el.offsetHeight * scale : r0.height, L0 = tilted ? C.x + origin.x - w0 / 2 : r0.left, T0 = tilted ? C.y + origin.y - h0 / 2 : r0.top;
+    let w = px(st.width), h = px(st.height), x, y;
     const abs = st.position === 'absolute' || st.position === 'fixed';
     const bw = { t: px(st.borderTopWidth), r: px(st.borderRightWidth), b: px(st.borderBottomWidth), l: px(st.borderLeftWidth) };
     const pw = px(st.paddingLeft) + px(st.paddingRight) + bw.l + bw.r, ph = px(st.paddingTop) + px(st.paddingBottom) + bw.t + bw.b;
@@ -315,7 +318,7 @@
       const name = nameOf(el) + which; const node = { type: 'frame', name, x: r3(mx), y: r3(my), w: r3(W * scale), h: r3(H * scale), opacity: px(st.opacity), clip: false, children: [] };
       const bg = backgrounds(el, st, W * scale, H * scale); node.fills = bg.fills; if (bg.raster) node.fills = []; node.radius = radii(st, W, H).map(v => r3(v * scale));
       const b = borders(st); if (b.stroke) node.stroke = { w: r3(b.stroke.w * scale), c: b.stroke.c, dash: b.stroke.dash, align: 'INSIDE' }; node.effects = shadows(st.boxShadow);
-      if (content) { const f = fontOf(st, scale); const c = color(st.color) || { r: 0, g: 0, b: 0, a: 1 }; node.children.push({ type: 'text', name: name + ' text', x: r3(mx + bw.l * scale), y: r3(my + bw.t * scale), w: r3((W - bw.l - bw.r) * scale), h: r3((H - bw.t - bw.b) * scale), text: content, runs: [{ start: 0, end: content.length, font: f, color: c, deco: 'NONE', ls: 0 }], lineHeight: null, align: 'CENTER', valign: 'CENTER', textCase: 'ORIGINAL', nowrap: true, opacity: 1 }); }
+      if (content) { const f = fontOf(st, scale); const c = color(st.color) || { r: 0, g: 0, b: 0, a: 1 }; node.children.push({ type: 'text', name: name + ' text', x: r3(mx + bw.l * scale), y: r3(my + bw.t * scale), w: r3((W - bw.l - bw.r) * scale), h: r3((H - bw.t - bw.b) * scale), text: content, runs: [{ start: 0, end: content.length, font: f, color: c, deco: 'NONE', ls: 0 }], lineHeight: null, align: 'CENTER', valign: 'CENTER', textCase: 'ORIGINAL', nowrap: false, opacity: 1 }); }
       return [node];
     }
     if (!abs) { // in-flow pseudo (list markers such as "◆" or "- "): text at the start of the first line
@@ -335,9 +338,12 @@
     if (w == null) w = (!auto(st.left) && !auto(st.right)) ? cw - px(st.left) - px(st.right) : pw; if (h == null) h = (!auto(st.top) && !auto(st.bottom)) ? ch - px(st.top) - px(st.bottom) : ph;
     const t = cs(el, which).transform; let dx = 0, dy = 0, prot = 0, psc = 1; if (t && t !== 'none') { const m = t.match(/^matrix\(([^)]+)\)$/); if (m) { const v = m[1].split(',').map(parseFloat); dx = v[4]; dy = v[5]; prot = Math.atan2(v[1], v[0]) * 180 / Math.PI; psc = Math.hypot(v[0], v[1]) || 1; } }
     const sc0 = scale; scale = scale * psc; // transform-origin is the box centre: the box scales and turns about it
-    const ax = r0.left + (base.l + x + dx) * sc0 - origin.x + (w * sc0 - w * scale) / 2, ay = r0.top + (base.t + y + dy) * sc0 - origin.y + (h * sc0 - h * scale) / 2;
+    const ax = L0 + (base.l + x + dx) * sc0 - origin.x + (w * sc0 - w * scale) / 2, ay = T0 + (base.t + y + dy) * sc0 - origin.y + (h * sc0 - h * scale) / 2;
     const name = nameOf(el) + which; const W = w * scale, H = h * scale;
-    const spin = (node) => { if (Math.abs(prot) > 0.01) { node.rot = r3(prot); node.cx = r3(ax + W / 2); node.cy = r3(ay + H / 2); } return node; };
+    // a pseudo with its own transform (or inside a rotated element) carries the total angle and its true centre: the
+    // unrotated-space centre turned about the element's centre by the element's angle
+    const turn = (ux, uy) => { if (!tilted) return { cx: r3(ux), cy: r3(uy) }; const th = rot * Math.PI / 180, du = ux - C.x, dv = uy - C.y; return { cx: r3(C.x + du * Math.cos(th) - dv * Math.sin(th)), cy: r3(C.y + du * Math.sin(th) + dv * Math.cos(th)) }; };
+    const spin = (node, x0 = ax, y0 = ay, w1 = W, h1 = H) => { const total = rot + prot; if (Math.abs(total) > 0.01) { Object.assign(node, { rot: r3(total), ux: r3(x0), uy: r3(y0) }, turn(x0 + w1 / 2, y0 + h1 / 2)); } return node; };
     const out = [];
     const content = st.content.replace(/^"|"$/g, '');
     const innerW = (w - bw.l - bw.r), innerH = (h - bw.t - bw.b);
@@ -350,7 +356,9 @@
     node.effects = shadows(st.boxShadow);
     if (content && content !== 'none' && !/^(counter|attr|url)\(/.test(content)) {
       const f = fontOf(st, scale); const c = color(st.color) || { r: 0, g: 0, b: 0, a: 1 };
-      node.children.push({ type: 'text', name: name + ' text', x: r3(ax + bw.l * scale + px(st.paddingLeft) * scale), y: r3(ay + bw.t * scale + px(st.paddingTop) * scale), w: r3(Math.max(1, innerW - px(st.paddingLeft) - px(st.paddingRight)) * scale), h: r3(Math.max(1, innerH - px(st.paddingTop) - px(st.paddingBottom)) * scale), text: content, runs: [{ start: 0, end: content.length, font: f, color: c, deco: 'NONE', ls: 0 }], lineHeight: st.lineHeight === 'normal' ? null : r3(px(st.lineHeight) * scale), align: { center: 'CENTER', right: 'RIGHT' }[st.textAlign] || 'LEFT', textCase: 'ORIGINAL', nowrap: true, opacity: 1 });
+      const tx = ax + (bw.l + px(st.paddingLeft)) * scale, ty = ay + (bw.t + px(st.paddingTop)) * scale, tw = Math.max(1, innerW - px(st.paddingLeft) - px(st.paddingRight)) * scale, th = Math.max(1, innerH - px(st.paddingTop) - px(st.paddingBottom)) * scale;
+      const tilt = Math.abs(rot + prot) > 0.01; // in a turned box the text is sized to its box (an auto-sized text could not be centred)
+      node.children.push(spin({ type: 'text', name: name + ' text', x: r3(tx), y: r3(ty), w: r3(tw), h: r3(th), text: content, runs: [{ start: 0, end: content.length, font: f, color: c, deco: 'NONE', ls: 0 }], lineHeight: st.lineHeight === 'normal' ? null : r3(px(st.lineHeight) * scale), align: { center: 'CENTER', right: 'RIGHT' }[st.textAlign] || 'LEFT', textCase: 'ORIGINAL', nowrap: !tilt, opacity: 1 }, tx, ty, tw, th));
     }
     if (!node.fills.length && !node.stroke && !node.sides && !node.children.length) return [];
     out.push(node); return out;
@@ -418,12 +426,12 @@
       const strikes = t.strikes; delete t.strikes;
       const textNode = { type: 'text', name: visual ? name + ' text' : name, ...box, ...t, opacity: visual ? 1 : node.opacity };
       delete textNode.hl; if (!t.clipText && !t.runs.some(ru => ru.grad)) { delete textNode.clipText; textNode.runs = textNode.runs.map(ru => { const o = Object.assign({}, ru); delete o.grad; return o; }); }
-      if (!visual && t.hl.length === 0 && !strikes.length && !node.rot && !t.clipText && !t.runs.some(ru => ru.grad) && !pseudoNodes(el, '::before', st, r, origin, scale).length && !pseudoNodes(el, '::after', st, r, origin, scale).length) return [textNode];
-      if (node.rot) { textNode.rot = node.rot; textNode.cx = node.cx; textNode.cy = node.cy; textNode.w = r3(node.w - p.l - p.r); textNode.h = r3(node.h - p.t - p.b); }
+      if (!visual && t.hl.length === 0 && !strikes.length && !node.rot && !t.clipText && !t.runs.some(ru => ru.grad) && !pseudoNodes(el, '::before', st, r, origin, scale, rot).length && !pseudoNodes(el, '::after', st, r, origin, scale, rot).length) return [textNode];
+      if (node.rot) { const th = rot * Math.PI / 180, du = (p.l - p.r) / 2, dv = (p.t - p.b) / 2; textNode.rot = node.rot; textNode.cx = r3(node.cx + du * Math.cos(th) - dv * Math.sin(th)); textNode.cy = r3(node.cy + du * Math.sin(th) + dv * Math.cos(th)); textNode.w = r3(node.w - p.l - p.r); textNode.h = r3(node.h - p.t - p.b); }
       if (t.clipText) textNode.fills = textPaints(el, st, node.x, node.y, w, h, textNode.x, textNode.y, textNode.w, textNode.h);
       textNode.runs = textNode.runs.map(ru => { const g = ru.grad; const o = Object.assign({}, ru); delete o.grad; if (g) o.fills = textPaints(g.el, g.st, g.x, g.y, g.w, g.h, textNode.x, textNode.y, textNode.w, textNode.h); return o; });
       delete textNode.clipText;
-      node.children = [...node.children, ...pseudoNodes(el, '::before', st, r, origin, scale), ...t.hl, textNode, ...strikes, ...pseudoNodes(el, '::after', st, r, origin, scale)];
+      node.children = [...node.children, ...pseudoNodes(el, '::before', st, r, origin, scale, rot), ...t.hl, textNode, ...strikes, ...pseudoNodes(el, '::after', st, r, origin, scale, rot)];
       return [node];
     }
     const kids = [];
@@ -436,7 +444,7 @@
         kids.push({ type: 'text', name: name + ' text', ...box, ...t, align: 'LEFT', opacity: 1 }, ...strikes);
       } else if (ch.nodeType === 1) kids.push(...build(ch, childCtx));
     }
-    node.children = [...node.children, ...pseudoNodes(el, '::before', st, r, origin, scale), ...kids, ...pseudoNodes(el, '::after', st, r, origin, scale)];
+    node.children = [...node.children, ...pseudoNodes(el, '::before', st, r, origin, scale, rot), ...kids, ...pseudoNodes(el, '::after', st, r, origin, scale, rot)];
     if (!visual && !ctx.root && !node.rot && node.opacity === 1 && node.children.length === 1 && node.children[0].type !== 'text') return node.children; // transparent single-child wrapper: collapse (never the screen root itself)
     if (!visual && !node.children.length && !ctx.root) return [];
     return [node];
