@@ -6,7 +6,7 @@ needs: python3 -m http.server 8000 running at the repo root (same as tools/check
 Each site becomes tools/figma-export/out/<site>.json: one root per screen (the 17 deck pages, or apple's
 nav + sections), every element as its own node, text with per-range fonts, images as base64 PNG.
 """
-import base64, hashlib, io, json, os, pathlib, sys, urllib.request
+import base64, copy, hashlib, io, json, os, pathlib, sys, urllib.request
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -17,7 +17,8 @@ CHROME = os.environ.get('CHROME')
 WALKER = (HERE / 'walker.js').read_text()
 
 SITES = {
-    'apple':      {'vw': 1440, 'vh': 900, 'roots': "[document.querySelector('header.sb'), ...document.querySelectorAll('main > *'), ...[...document.body.children].filter(e => !['MAIN','SCRIPT','STYLE','HEADER'].includes(e.tagName))]", 'layout': 'stack'},
+    'apple':      {'vw': 1440, 'vh': 900, 'roots': "[document.querySelector('header.sb'), ...document.querySelectorAll('main > *'), ...[...document.body.children].filter(e => !['MAIN','SCRIPT','STYLE','HEADER'].includes(e.tagName) && !e.classList.contains('wall'))]", 'layout': 'stack',
+                   'wall': '.wall'},   # fixed blurred blobs seen behind every screen: copied into each frame as its first layer
     'naverworks': {'vw': 1600, 'vh': 900, 'roots': "[...document.querySelectorAll('.screen > .pg')]", 'layout': 'grid'},
     'navercloud': {'vw': 1600, 'vh': 900, 'roots': "[...document.querySelectorAll('.screen > .pg')]", 'layout': 'grid'},
 }
@@ -125,6 +126,16 @@ def export(site, p):
         except Exception as e:
             print('  image failed', url, e); continue
         out['images'][url] = to_png(data, ctype, url)
+    if cfg.get('wall'):   # the fixed background wall, as seen with the screen at the top of the viewport, inside every frame
+        wall = pg.evaluate_handle(f"document.querySelector('{cfg['wall']}')")
+        res = pg.evaluate('e => window.__walk(e)', wall)
+        wtree = res['tree']; wtree['name'] = 'background ' + wtree['name']; wtree['fills'] = []; wtree['clip'] = True
+        out['fonts'].update(res['fonts']); img_urls.update(res['images'])
+        for k2, v in res['warn'].items(): out['warn'][k2] = out['warn'].get(k2, 0) + v
+        opaque = lambda r: any(f['type'] == 'IMAGE' or (f['type'] == 'SOLID' and f['color']['a'] >= 0.99) for f in r.get('fills', []))
+        for r in out['roots']:
+            if not r.get('fixed') and not (opaque(r) and not r.get('bgInherited')):   # a screen with its own solid background (the black One more thing) hides the wall; the page's background sits under it
+                r['children'].insert(0, copy.deepcopy(wtree))
     out['fonts'] = sorted(out['fonts'])
     b.close()
     path = OUT / f'{site}.json'

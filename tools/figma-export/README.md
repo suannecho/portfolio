@@ -31,7 +31,9 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" python3 to
 1. Figma 데스크톱 앱에서 파일을 연다 (새 Design 파일이면 된다).
 2. 메뉴 **Plugins → Development → Import plugin from manifest…** 에서 `tools/figma-export/plugin/manifest.json` 선택. (한 번만)
 3. **Plugins → Development → Portfolio HTML → Figma** 실행 → **파일 선택** 에서 `out/` 의 JSON을 고른다 (여러 개 한 번에 가능).
-4. 사이트마다 페이지(`apple`, `naverworks`, `navercloud`)가 생긴다. Starter 플랜은 파일당 3쪽까지라, 자리가 없으면 비어 있는 페이지를 쓰고 그마저 없으면 현재 페이지에 섹션으로 넣는다. 같은 이름의 페이지가 이미 있으면 그 아래에 이어서 넣는다.
+4. 사이트마다 페이지(`apple`, `naverworks`, `navercloud`)가 생긴다. Starter 플랜은 파일당 3쪽까지라, 자리가 없으면 비어 있는 페이지를 쓰고 그마저 없으면 현재 페이지에 섹션으로 넣는다. 같은 이름의 페이지가 이미 있으면 그 아래에 이어서 넣고, **같은 이름의 페이지가 있으면 비우고 새로 만들기**를 켜면 그 페이지를 비운 뒤 다시 만든다.
+
+배경: 화면 뒤에 깔리는 흐린 색 덩어리(apple의 `.wall`, 덱의 `.screen` 그라데이션)는 프레임마다 맨 아래 레이어로 들어간다.
 
 글꼴: 이 Mac에는 Pretendard 9종(OTF)이 설치돼 있어 글자 레이어가 그대로 Pretendard로 잡힌다. 없는 환경이면 Inter로 대체되고 로그에 표시된다.
 
@@ -59,6 +61,9 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" python3 to
 - `.ai` 아이콘처럼 pseudo-element에 그라데이션을 쓴 작은 장식은 채우기 없이 들어간다.
 
 ## 점검
+
+**검사용 PNG 내보내기** 버튼은 모든 페이지의 최상위 프레임을 1배 PNG로 뽑는다. `http://localhost:8765/save?name=…` 로 POST를 받는 서버가 떠 있으면 거기로 보내고(파일마다 저장 대화상자가 뜨지 않는다), 없으면 하나씩 내려받는다. 브라우저 캡처와 나란히 놓고 차이를 찾는 용도.
+
 
 ```bash
 node tools/figma-export/test/mock.js apple naverworks navercloud

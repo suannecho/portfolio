@@ -61,6 +61,7 @@
     if (!raw.length) return null;
     if (raw[0].p == null) raw[0].p = 0; if (raw[raw.length - 1].p == null) raw[raw.length - 1].p = 1;
     for (let i = 0; i < raw.length; i++) if (raw[i].p == null) { let j = i; while (raw[j].p == null) j++; const a = raw[i - 1].p, b = raw[j].p, n = j - i + 1; for (let k = i; k < j; k++) raw[k].p = a + (b - a) * (k - i + 1) / n; }
+    for (let i = 0; i < raw.length; i++) if (raw[i].c.a === 0) { const nb = raw[i - 1] && raw[i - 1].c.a > 0 ? raw[i - 1].c : (raw[i + 1] && raw[i + 1].c.a > 0 ? raw[i + 1].c : null); if (nb) raw[i].c = { r: nb.r, g: nb.g, b: nb.b, a: 0 }; }
     let last = 0; return raw.map(s => { const p = Math.max(0, Math.min(1, Math.max(last, s.p))); last = p; return { position: r3(p), color: s.c }; });
   }
   function gradient(str, w, h) {
@@ -109,6 +110,7 @@
       const sizes = splitTop(st.backgroundSize).reverse();
       for (let i = 0; i < layers.length; i++) {
         const L = layers[i], sz = sizes[i] || sizes[0] || 'auto';
+        if (L === 'none') continue;
         const um = L.match(/^url\("?([^")]+)"?\)$/);
         if (um) { const src = new URL(um[1], location.href).href; state.images.add(src); fills.push({ type: 'IMAGE', src, scaleMode: sz === 'contain' ? 'FIT' : 'FILL' }); continue; }
         if (sz !== 'auto' && sz !== 'auto auto') return { fills, raster: true }; // patterned (grid) backgrounds
@@ -120,14 +122,28 @@
   }
   // gradient text (background-clip: text): the paints go on the text layer; a gradient drawn for the element box
   // (ex,ey,ew,eh) is re-expressed relative to the text box (tx,ty,tw,th) that will carry it
+  function reframe(pnt, ex, ey, ew, eh, tx, ty, tw, th) { // a gradient computed for box e, carried by box t
+    if (!pnt.gradientTransform) return pnt;
+    const sx = tw / ew, sy = th / eh, ox = (tx - ex) / ew, oy = (ty - ey) / eh;
+    const [[a, b, c], [d, e, f]] = pnt.gradientTransform;
+    return { ...pnt, gradientTransform: [[r3(a * sx), r3(b * sy), r3(a * ox + b * oy + c)], [r3(d * sx), r3(e * sy), r3(d * ox + e * oy + f)]] };
+  }
   function textPaints(el, st, ex, ey, ew, eh, tx, ty, tw, th) {
     const bg = backgrounds(el, st, ew, eh); if (bg.raster) warn('text-gradient-raster');
-    const sx = tw / ew, sy = th / eh, ox = (tx - ex) / ew, oy = (ty - ey) / eh;
-    return bg.fills.map(pnt => {
-      if (!pnt.gradientTransform) return pnt;
-      const [[a, b, c], [d, e, f]] = pnt.gradientTransform;
-      return { ...pnt, gradientTransform: [[r3(a * sx), r3(b * sy), r3(a * ox + b * oy + c)], [r3(d * sx), r3(e * sy), r3(d * ox + e * oy + f)]] };
-    });
+    return bg.fills.map(pnt => reframe(pnt, ex, ey, ew, eh, tx, ty, tw, th));
+  }
+  // the background a root screen is seen against: its own, else the nearest ancestor's (the deck's .screen carries the
+  // blob gradients; apple's body has them with background-attachment: fixed, i.e. sized and placed like the viewport)
+  function inheritedBackground(root, r) {
+    for (let a = root.parentElement; a; a = a.parentElement) {
+      const ast = cs(a); const fixedBg = /fixed/.test(ast.backgroundAttachment); const ar = a.getBoundingClientRect();
+      const bx = fixedBg ? r.left : ar.left, by = fixedBg ? r.top : ar.top, bw = fixedBg ? innerWidth : ar.width, bh = fixedBg ? innerHeight : ar.height;
+      const bg = backgrounds(a, ast, bw, bh);
+      if (!bg.fills.length) continue;
+      if (bg.raster) warn('root-bg-raster');
+      return bg.fills.map(pnt => reframe(pnt, bx, by, bw, bh, r.left, r.top, r.width, r.height));
+    }
+    return [];
   }
   const clipsText = (st) => st.webkitBackgroundClip === 'text' || st.backgroundClip === 'text';
   // ---- borders -------------------------------------------------------------------------------
@@ -274,6 +290,30 @@
     if (!node.fills.length && !node.stroke && !node.sides && !node.children.length) return [];
     out.push(node); return out;
   }
+  // a copy of an inline <svg> that carries its CSS as attributes: fill/stroke set by class rules, gradients defined in
+  // another <svg>, and preserveAspectRatio="none" (the drawing is stretched to the box, strokes included) made explicit
+  const SVG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-opacity', 'opacity', 'stop-color', 'stop-opacity', 'clip-rule', 'visibility'];
+  function inlineProps(src, dst, isRoot) {
+    const s = cs(src);
+    for (const p of SVG_PROPS) { if (isRoot && (p === 'opacity' || p === 'visibility')) continue; let v = s.getPropertyValue(p); if (!v) continue; v = v.replace(/px\b/g, '').replace(/url\("?([^")]+)"?\)/, 'url($1)'); if (p === 'visibility' && v === 'visible') continue; dst.setAttribute(p, v); }
+    dst.removeAttribute('class'); dst.removeAttribute('style');
+  }
+  function inlineSvg(el, w, h) {
+    const clone = el.cloneNode(true);
+    const orig = [el, ...el.querySelectorAll('*')], copy = [clone, ...clone.querySelectorAll('*')];
+    orig.forEach((o, i) => { if (cs(o).display === 'none') { copy[i].setAttribute('display', 'none'); return; } inlineProps(o, copy[i], i === 0); });
+    // gradients / patterns / markers defined elsewhere in the document
+    const ids = new Set(); for (const m of clone.outerHTML.matchAll(/url\(#([\w-]+)\)/g)) ids.add(m[1]);
+    for (const id of ids) { if (clone.querySelector('#' + CSS.escape(id))) continue; const def = document.getElementById(id); if (!def) continue; const dc = def.cloneNode(true); const dOrig = [def, ...def.querySelectorAll('*')], dCopy = [dc, ...dc.querySelectorAll('*')]; dOrig.forEach((o, i) => inlineProps(o, dCopy[i], false)); let defs = clone.querySelector('defs'); if (!defs) { defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'); clone.insertBefore(defs, clone.firstChild); } defs.appendChild(dc); }
+    clone.setAttribute('width', r3(w)); clone.setAttribute('height', r3(h)); clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const vb = (clone.getAttribute('viewBox') || '').split(/[\s,]+/).map(parseFloat);
+    if (clone.getAttribute('preserveAspectRatio') === 'none' && vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('transform', `scale(${r3(w / vb[2])} ${r3(h / vb[3])}) translate(${-vb[0]} ${-vb[1]})`);
+      for (const c of [...clone.childNodes]) { if (c.nodeType === 1 && c.tagName.toLowerCase() === 'defs') continue; g.appendChild(c); }
+      clone.appendChild(g); clone.removeAttribute('viewBox'); clone.removeAttribute('preserveAspectRatio');
+    }
+    return clone.outerHTML;
+  }
   function build(el, ctx) {
     if (SKIP_TAGS.has(el.tagName)) return [];
     const st = cs(el); if (st.display === 'none' || st.visibility === 'hidden') return [];
@@ -286,6 +326,7 @@
     let node;
     if (tag === 'IMG' || tag === 'VIDEO' || tag === 'PICTURE' && el.querySelector('img')) {
       const img = tag === 'PICTURE' ? el.querySelector('img') : el; const src = tag === 'VIDEO' ? (el.poster ? new URL(el.poster, location.href).href : null) : (img.currentSrc || img.src);
+      if (tag === 'VIDEO' && !src) return []; // a video with no poster shows the page's own poster image underneath; a dark box would hide it
       const fit = st.objectFit; const mode = fit === 'contain' || fit === 'scale-down' ? 'FIT' : 'FILL';
       const p = pad(st, scale); const box = boxNode(el, st, r, w, h, origin, scale, rot, name); box.children = [];
       const inner = { type: 'image', name: name + (tag === 'VIDEO' ? ' poster' : ''), x: r3(box.x + p.l), y: r3(box.y + p.t), w: r3(w - p.l - p.r), h: r3(h - p.t - p.b), src, scaleMode: mode, opacity: 1, radius: box.radius };
@@ -294,10 +335,7 @@
       inner.opacity = box.opacity; inner.effects = box.effects; if (box.rot) { inner.rot = box.rot; inner.cx = box.cx; inner.cy = box.cy; inner.w = box.w; inner.h = box.h; } return [inner];
     }
     if (tag === 'svg' || tag === 'SVG') {
-      const clone = el.cloneNode(true); clone.setAttribute('width', r3(w)); clone.setAttribute('height', r3(h)); if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      const col = st.color; let svg = clone.outerHTML.replace(/currentColor/g, col);
-      // inline the computed fill/stroke of shapes that rely on CSS classes
-      return [{ type: 'svg', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), svg, opacity: px(st.opacity) }];
+      return [{ type: 'svg', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), svg: inlineSvg(el, w, h), opacity: px(st.opacity) }];
     }
     if (tag === 'CANVAS') { let src = null; try { src = el.toDataURL('image/png'); } catch (e) { warn('canvas-tainted'); } if (!src) return []; const key = 'canvas:' + (state.dataN++); state.dataImages[key] = src; return [{ type: 'image', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), src: key, scaleMode: 'FILL', opacity: px(st.opacity), radius: radii(st, w / scale, h / scale).map(v => r3(v * scale)) }]; }
     if (tag === 'IFRAME') { warn('unsupported:' + tag); return []; }
@@ -341,17 +379,18 @@
       } else if (ch.nodeType === 1) kids.push(...build(ch, childCtx));
     }
     node.children = [...pseudoNodes(el, '::before', st, r, origin, scale), ...kids, ...pseudoNodes(el, '::after', st, r, origin, scale)];
-    if (!visual && !node.rot && node.opacity === 1 && node.children.length === 1 && node.children[0].type !== 'text') return node.children; // transparent single-child wrapper: collapse
-    if (!visual && !node.children.length) return [];
+    if (!visual && !ctx.root && !node.rot && node.opacity === 1 && node.children.length === 1 && node.children[0].type !== 'text') return node.children; // transparent single-child wrapper: collapse (never the screen root itself)
+    if (!visual && !node.children.length && !ctx.root) return [];
     return [node];
   }
   window.__walk = (root) => {
     state.rasters = []; state.warn = {}; state.dataImages = {};
     const r = root.getBoundingClientRect(); const st = cs(root);
-    const ctx = { origin: { x: r.left, y: r.top }, scale: 1, rot: 0 };
+    const ctx = { origin: { x: r.left, y: r.top }, scale: 1, rot: 0, root: true };
     const nodes = build(root, ctx);
     let tree = nodes.length === 1 && nodes[0].type === 'frame' ? nodes[0] : { type: 'frame', name: nameOf(root), x: 0, y: 0, w: r3(r.width), h: r3(r.height), fills: [], radius: [0, 0, 0, 0], effects: [], opacity: 1, clip: true, children: nodes };
     tree.x = 0; tree.y = 0; tree.clip = true;
+    if (!tree.fills.length) { tree.fills = inheritedBackground(root, r); tree.bgInherited = tree.fills.length > 0; }
     if (!tree.fills.length) { const bb = color(cs(document.body).backgroundColor); if (bb) tree.fills = [{ type: 'SOLID', color: bb }]; }
     tree.fixed = st.position === 'fixed'; tree.z = parseInt(st.zIndex) || 0;
     return { tree, rasterCount: state.rasters.length, warn: state.warn, fonts: [...state.fonts], images: [...state.images], dataImages: state.dataImages };

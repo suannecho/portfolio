@@ -114,7 +114,7 @@ function svgNode(svg, n, parent, px, py) {
   return node;
 }
 
-async function buildSite(data) {
+async function buildSite(data, replace) {
   images = data.images || {}; for (const k in imgCache) delete imgCache[k];
   say(`${data.site}: 폰트 ${data.fonts.length}종 준비`);
   for (const f of data.fonts) { const [family, style] = f.split('|'); await font({ family, style }); }
@@ -122,7 +122,11 @@ async function buildSite(data) {
   // added (the Starter plan allows 3 per file) the site goes into a section on the current page
   const bottom = (nodes) => nodes.reduce((m, n) => Math.max(m, n.y + n.height), -Infinity);
   let page = figma.root.children.find(p => p.name === data.site) || null, y0 = 0;
-  if (page) { await page.loadAsync(); await figma.setCurrentPageAsync(page); const b = bottom(page.children); y0 = isFinite(b) ? b + GAP : 0; if (y0) say('  같은 이름의 페이지가 있어 그 아래에 이어서 넣습니다'); }
+  if (page) {
+    await page.loadAsync(); await figma.setCurrentPageAsync(page);
+    if (replace) { for (const n of page.children.slice()) n.remove(); say('  같은 이름의 페이지를 비우고 새로 만듭니다'); }
+    const b = bottom(page.children); y0 = isFinite(b) ? b + GAP : 0; if (y0) say('  같은 이름의 페이지가 있어 그 아래에 이어서 넣습니다');
+  }
   else {
     try { page = figma.createPage(); page.name = data.site; await figma.setCurrentPageAsync(page); }
     catch (e) { // Starter plan: 3 pages per file. Take an empty page if there is one, else a section on the current page
@@ -147,7 +151,20 @@ async function buildSite(data) {
 function count(n) { return 1 + ((n.children || []).reduce((a, c) => a + count(c), 0)); }
 
 figma.ui.onmessage = async (m) => {
+  if (m.type === 'export') { // check: every top-level frame of every page as a 1x PNG, handed to the UI to save
+    try {
+      for (const page of figma.root.children) {
+        await page.loadAsync();
+        for (const n of page.children) {
+          if (n.type !== 'FRAME' && n.type !== 'SECTION') continue;
+          const bytes = await n.exportAsync({ format: 'PNG', constraint: { type: 'SCALE', value: 1 } });
+          figma.ui.postMessage({ type: 'file', name: `${page.name}--${n.name.replace(/[^\w.-]+/g, '_')}.png`, bytes });
+        }
+      }
+    } catch (e) { say('내보내기 오류: ' + (e && e.message || e)); }
+    figma.ui.postMessage({ type: 'done' }); return;
+  }
   if (m.type !== 'build') return;
-  try { await buildSite(m.data); } catch (e) { say('오류: ' + (e && e.message || e) + '\n' + (e && e.stack || '')); }
+  try { await buildSite(m.data, !!m.replace); } catch (e) { say('오류: ' + (e && e.message || e) + '\n' + (e && e.stack || '')); }
   figma.ui.postMessage({ type: 'done' });
 };
