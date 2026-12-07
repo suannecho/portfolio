@@ -1,6 +1,6 @@
 """HTML pages -> JSON for the Figma plugin in plugin/.
 
-usage: CHROME=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome python3 tools/figma-export/export.py [apple] [naverworks] [navercloud]
+usage: CHROME=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome python3 tools/figma-export/export.py [apple] [naverworks] [navercloud] [card-deck] [translator] [ask-ai]
 needs: python3 -m http.server 8000 running at the repo root (same as tools/check_web.py)
 
 Each site becomes tools/figma-export/out/<site>.json: one root per screen (the 17 deck pages, or apple's
@@ -21,6 +21,9 @@ SITES = {
                    'wall': '.wall'},   # fixed blurred blobs seen behind every screen: copied into each frame as its first layer
     'naverworks': {'vw': 1600, 'vh': 900, 'roots': "[...document.querySelectorAll('.screen > .pg')]", 'layout': 'grid'},
     'navercloud': {'vw': 1600, 'vh': 900, 'roots': "[...document.querySelectorAll('.screen > .pg')]", 'layout': 'grid'},
+    'card-deck': {'vw': 1600, 'vh': 900, 'roots': "[...document.querySelectorAll('.screen > .pg')]", 'layout': 'grid'},
+    'translator': {'vw': 1600, 'vh': 900, 'roots': "[...document.querySelectorAll('.screen > .pg')]", 'layout': 'grid'},
+    'ask-ai': {'vw': 1600, 'vh': 900, 'roots': "[...document.querySelectorAll('.screen > .pg')]", 'layout': 'grid'},
 }
 FREEZE_CSS = """
 *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
