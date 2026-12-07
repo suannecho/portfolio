@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { font: 12px/1.5 -apple-system, "Pretendard", sans-serif; margin: 0; padding: 16px; color: #1b1f2a; }
+  h1 { font-size: 13px; margin: 0 0 6px; }
+  p { margin: 0 0 12px; color: #5b6473; }
+  input { display: block; margin-bottom: 12px; }
+  #log { white-space: pre-wrap; font: 11px/1.5 ui-monospace, Menlo, monospace; background: #f3f5f9; border-radius: 6px; padding: 8px; height: 250px; overflow: auto; }
+</style>
+<h1>Portfolio HTML → Figma</h1>
+<p>tools/figma-export/out/ 의 apple.json · naverworks.json · navercloud.json 을 고르세요. 사이트마다 페이지 하나가 만들어집니다.</p>
+<input id="f" type="file" accept=".json" multiple>
+<div id="log">파일을 기다리는 중…</div>
+<script>
+  const log = (s) => { const el = document.getElementById('log'); el.textContent += '\n' + s; el.scrollTop = el.scrollHeight; };
+  const b64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+  let resolveDone = null;
+  onmessage = (e) => { const m = e.data.pluginMessage; if (!m) return; if (m.type === 'log') log(m.text); if (m.type === 'done' && resolveDone) resolveDone(); };
+  document.getElementById('f').onchange = async (e) => {
+    document.getElementById('log').textContent = '';
+    for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) {
+      log(`${file.name} 읽는 중…`);
+      const data = JSON.parse(await file.text());
+      const images = {};
+      for (const k in data.images) { const im = data.images[k]; images[k] = im.kind === 'svg' ? { kind: 'svg', text: im.data } : { kind: 'bin', bytes: b64(im.data) }; }
+      data.images = images;
+      const done = new Promise(r => { resolveDone = r; });
+      parent.postMessage({ pluginMessage: { type: 'build', data } }, '*');
+      await done;
+    }
+    log('끝. 페이지 목록에서 사이트별 페이지를 여세요.');
+  };
+</script>
