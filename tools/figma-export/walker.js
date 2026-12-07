@@ -212,7 +212,7 @@
       const cp = s.codePointAt(i), ch = String.fromCodePoint(cp), len = ch.length, i0 = i; i += len;
       if (ch === '\n' && pre) { chars.push({ ch: '\n', run }); geo.last = null; continue; }
       if (/[\t\n\r ]/.test(ch)) { chars.push({ ch: ' ', run }); continue; }
-      rng.setStart(n, i0); rng.setEnd(n, i0 + len); const r = rng.getBoundingClientRect();
+      rng.setStart(n, i0); rng.setEnd(n, i0 + len); const r = geo.unrot ? geo.unrot(rng.getBoundingClientRect()) : rng.getBoundingClientRect();
       if (r.width < 0.01 && r.height < 0.01) { chars.push({ ch, run }); continue; }
       if (geo.last && r.top >= geo.last.bottom - 1) { chars.push({ ch: '\n', run }); geo.last = null; }
       if (!geo.last) geo.lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
@@ -248,8 +248,8 @@
     return { text, runs: runs.filter(r => r.run).map(r => ({ start: r.start, end: r.end, font: r.run.f, color: r.run.c, deco: drawn(r.run) ? 'NONE' : r.run.deco, decoColor: !drawn(r.run) && r.run.decoColor || undefined, decoThick: !drawn(r.run) && r.run.decoThick || undefined, ls: r3(r.run.ls), grad: gradOf(r.run.el) })), lineHeight: L == null ? null : r3(L), align, textCase, nowrap: true, box, strikes };
   }
   // builds characters + runs for a text leaf; also collects highlight rects for inline descendants with a box
-  function textOf(leaf, scale, origin) {
-    const chars = []; const hl = []; const gradRuns = []; const leafSt = cs(leaf); const geo = { leaf, last: null, lines: [], strikes: [] };
+  function textOf(leaf, scale, origin, unrot = null) {
+    const chars = []; const hl = []; const gradRuns = []; const leafSt = cs(leaf); const geo = { leaf, last: null, lines: [], strikes: [], unrot }; const U = unrot || ((q) => q);
     // an inline element's horizontal margin/padding/border = space before its first glyph and after its last one:
     // carried by the letter spacing of the character before / its last character
     const space = (d) => { for (let i = chars.length - 1; i >= 0; i--) { const c = chars[i]; if (c.ch === '\n') return; if (c.run) { chars[i] = { ...c, run: { ...c.run, ls: c.run.ls + d } }; return; } } };
@@ -257,8 +257,8 @@
       if (n.nodeType === 3) { scanText(n, el, scale, chars, geo); return; }
       if (n.nodeType !== 1) return; if (n.tagName === 'BR') { chars.push({ ch: '\n', run: null }); geo.last = null; return; }
       const st = cs(n); if (st.display === 'none') return;
-      if (n !== leaf && clipsText(st)) { const rr = n.getBoundingClientRect(); if (rr.width > 0.5) gradRuns.push({ el: n, st, x: rr.left - origin.x, y: rr.top - origin.y, w: rr.width, h: rr.height }); }
-      else if (n !== leaf && hasVisualBox(st)) { for (const r of n.getClientRects()) { const w = r.width, h = r.height; if (w < 0.5 || h < 0.5) continue; const bg = backgrounds(n, st, w, h, scale); const b = borders(st); if (bg.fills.length || b.stroke || b.sides) hl.push({ type: 'rect', name: 'highlight ' + nameOf(n), x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), fills: bg.fills, radius: radii(st, w, h), stroke: b.stroke || null, sides: b.sides || null, opacity: 1 }); for (const e of bg.extra) hl.push({ type: 'rect', name: 'highlight ' + nameOf(n) + ' bg', x: r3(r.left - origin.x + e.x), y: r3(r.top - origin.y + e.y), w: e.w, h: e.h, fills: [e.fill], radius: [0, 0, 0, 0], stroke: null, opacity: 1 }); } }
+      if (n !== leaf && clipsText(st)) { const rr = U(n.getBoundingClientRect()); if (rr.width > 0.5) gradRuns.push({ el: n, st, x: rr.left - origin.x, y: rr.top - origin.y, w: rr.width, h: rr.height }); }
+      else if (n !== leaf && hasVisualBox(st)) { for (const r of [...n.getClientRects()].map(U)) { const w = r.width, h = r.height; if (w < 0.5 || h < 0.5) continue; const bg = backgrounds(n, st, w, h, scale); const b = borders(st); if (bg.fills.length || b.stroke || b.sides) hl.push({ type: 'rect', name: 'highlight ' + nameOf(n), x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), fills: bg.fills, radius: radii(st, w, h), stroke: b.stroke || null, sides: b.sides || null, opacity: 1 }); for (const e of bg.extra) hl.push({ type: 'rect', name: 'highlight ' + nameOf(n) + ' bg', x: r3(r.left - origin.x + e.x), y: r3(r.top - origin.y + e.y), w: e.w, h: e.h, fills: [e.fill], radius: [0, 0, 0, 0], stroke: null, opacity: 1 }); } }
       const ml = n !== leaf ? (px(st.marginLeft) + px(st.paddingLeft) + px(st.borderLeftWidth)) * scale : 0, mr = n !== leaf ? (px(st.marginRight) + px(st.paddingRight) + px(st.borderRightWidth)) * scale : 0;
       if (ml > 0.01) space(ml);
       for (const ch of n.childNodes) walk(ch, n);
@@ -387,6 +387,24 @@
     }
     return clone.outerHTML;
   }
+  // Runs fn with the element drawn upright: the rotation is taken out of every transform on the way up (scale and
+  // translation stay), so Chrome reports glyph and child rects as laid out inside the box. map() moves such a rect
+  // into the unrotated space the plugin uses for a turned frame: the box of the same size centred where the rotated
+  // box is centred. r is the element's rotated bounding rect; ur (passed to fn) is its upright rect.
+  function upright(el, r, fn) {
+    const chain = [];
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+      const t = cs(a).transform; if (!t || t === 'none') continue; const m = t.match(/^matrix\(([^)]+)\)$/); if (!m) continue;
+      const v = m[1].split(',').map(parseFloat); if (Math.abs(Math.atan2(v[1], v[0])) < 1e-4) continue;
+      chain.push({ a, prev: a.style.getPropertyValue('transform'), prio: a.style.getPropertyPriority('transform') });
+      const sc = Math.hypot(v[0], v[1]) || 1; a.style.setProperty('transform', `matrix(${sc},0,0,${sc},${v[4]},${v[5]})`, 'important');
+    }
+    try {
+      const ur = el.getBoundingClientRect(); const dx = r.left + r.width / 2 - (ur.left + ur.width / 2), dy = r.top + r.height / 2 - (ur.top + ur.height / 2);
+      const map = (q) => ({ left: q.left + dx, top: q.top + dy, right: q.right + dx, bottom: q.bottom + dy, width: q.width, height: q.height });
+      return fn(map, ur);
+    } finally { for (const c of chain) { if (c.prev) c.a.style.setProperty('transform', c.prev, c.prio); else c.a.style.removeProperty('transform'); } }
+  }
   function build(el, ctx) {
     if (SKIP_TAGS.has(el.tagName)) return [];
     const st = cs(el); if (st.display === 'none' || st.visibility === 'hidden') return [];
@@ -396,6 +414,7 @@
     if (w < 0.5 && h < 0.5 && !el.children.length) return [];
     const origin = ctx.origin; const name = nameOf(el); const tag = el.tagName;
     const childCtx = { origin, scale, rot };
+    const turned = Math.abs(rot) > 0.01;
     let node;
     if (tag === 'IMG' || tag === 'VIDEO' || tag === 'PICTURE' && el.querySelector('img')) {
       const img = tag === 'PICTURE' ? el.querySelector('img') : el; const src = tag === 'VIDEO' ? (el.poster ? new URL(el.poster, location.href).href : null) : (img.currentSrc || img.src);
@@ -408,7 +427,9 @@
       inner.opacity = box.opacity; inner.effects = box.effects; if (box.rot) { inner.rot = box.rot; inner.cx = box.cx; inner.cy = box.cy; inner.w = box.w; inner.h = box.h; } return [inner];
     }
     if (tag === 'svg' || tag === 'SVG') {
-      return [{ type: 'svg', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), svg: inlineSvg(el, w, h), opacity: px(st.opacity) }];
+      const sv = { type: 'svg', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), svg: inlineSvg(el, w, h), opacity: px(st.opacity) };
+      if (turned) upright(el, r, (map, ur) => { const cx = r.left + r.width / 2 - origin.x, cy = r.top + r.height / 2 - origin.y; Object.assign(sv, { rot: r3(rot), cx: r3(cx), cy: r3(cy), w: r3(ur.width), h: r3(ur.height), ux: r3(cx - ur.width / 2), uy: r3(cy - ur.height / 2), svg: inlineSvg(el, ur.width, ur.height) }); });
+      return [sv];
     }
     if (tag === 'CANVAS') { let src = null; try { src = el.toDataURL('image/png'); } catch (e) { warn('canvas-tainted'); } if (!src) return []; const key = 'canvas:' + (state.dataN++); state.dataImages[key] = src; return [{ type: 'image', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), src: key, scaleMode: 'FILL', opacity: px(st.opacity), radius: radii(st, w / scale, h / scale).map(v => r3(v * scale)) }]; }
     if (tag === 'IFRAME') { warn('unsupported:' + tag); return []; }
@@ -421,13 +442,12 @@
     const visual = node.fills.length || node.stroke || node.sides || node.effects.length || node.clip || node.raster != null || node.children.length;
     const p = pad(st, scale);
     if (leaf) {
-      const t = textOf(el, scale, origin);
+      const t = turned ? upright(el, r, (map) => textOf(el, scale, origin, map)) : textOf(el, scale, origin);
       const box = t.box || { x: r3(node.x + p.l), y: r3(node.y + p.t), w: r3(Math.max(1, w - p.l - p.r)), h: r3(Math.max(1, h - p.t - p.b)) }; delete t.box;
       const strikes = t.strikes; delete t.strikes;
       const textNode = { type: 'text', name: visual ? name + ' text' : name, ...box, ...t, opacity: visual ? 1 : node.opacity };
       delete textNode.hl; if (!t.clipText && !t.runs.some(ru => ru.grad)) { delete textNode.clipText; textNode.runs = textNode.runs.map(ru => { const o = Object.assign({}, ru); delete o.grad; return o; }); }
       if (!visual && t.hl.length === 0 && !strikes.length && !node.rot && !t.clipText && !t.runs.some(ru => ru.grad) && !pseudoNodes(el, '::before', st, r, origin, scale, rot).length && !pseudoNodes(el, '::after', st, r, origin, scale, rot).length) return [textNode];
-      if (node.rot) { const th = rot * Math.PI / 180, du = (p.l - p.r) / 2, dv = (p.t - p.b) / 2; textNode.rot = node.rot; textNode.cx = r3(node.cx + du * Math.cos(th) - dv * Math.sin(th)); textNode.cy = r3(node.cy + du * Math.sin(th) + dv * Math.cos(th)); textNode.w = r3(node.w - p.l - p.r); textNode.h = r3(node.h - p.t - p.b); }
       if (t.clipText) textNode.fills = textPaints(el, st, node.x, node.y, w, h, textNode.x, textNode.y, textNode.w, textNode.h);
       textNode.runs = textNode.runs.map(ru => { const g = ru.grad; const o = Object.assign({}, ru); delete o.grad; if (g) o.fills = textPaints(g.el, g.st, g.x, g.y, g.w, g.h, textNode.x, textNode.y, textNode.w, textNode.h); return o; });
       delete textNode.clipText;
@@ -438,8 +458,8 @@
     for (const ch of el.childNodes) {
       if (ch.nodeType === 3) {
         if (!ch.nodeValue.trim()) continue;
-        const chars = [], geo = { leaf: el, last: null, lines: [], strikes: [] }; scanText(ch, el, scale, chars, geo);
-        const t = finishText(chars, geo, st, scale, origin, () => null); if (!t.box || !t.text) continue;
+        const bare = (map) => { const chars = [], geo = { leaf: el, last: null, lines: [], strikes: [], unrot: map }; scanText(ch, el, scale, chars, geo); return finishText(chars, geo, st, scale, origin, () => null); };
+        const t = turned ? upright(el, r, bare) : bare(null); if (!t.box || !t.text) continue;
         const box = t.box, strikes = t.strikes; delete t.box; delete t.strikes; t.runs.forEach(ru => delete ru.grad);
         kids.push({ type: 'text', name: name + ' text', ...box, ...t, align: 'LEFT', opacity: 1 }, ...strikes);
       } else if (ch.nodeType === 1) kids.push(...build(ch, childCtx));
