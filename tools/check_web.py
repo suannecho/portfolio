@@ -25,7 +25,7 @@ from playwright.async_api import async_playwright
 from fontTools.ttLib import TTFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE = 'http://localhost:8000'
+BASE = os.environ.get('BASE', 'http://localhost:8000')
 DESK = [(1280, 720), (1440, 900), (1920, 1080)]
 MOBILE = [(390, 844), (768, 1024)]
 fails = []

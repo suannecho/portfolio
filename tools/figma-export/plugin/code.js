@@ -99,12 +99,21 @@ async function build(n, parent, px, py) {
       if (r.fills) node.setRangeFills(a, b, r.fills.map(paint).filter(Boolean));
       else if (!n.fills) node.setRangeFills(a, b, [{ type: 'SOLID', color: rgb(r.color), opacity: r.color.a }]);
       node.setRangeTextDecoration(a, b, r.deco || 'NONE'); node.setRangeLetterSpacing(a, b, { unit: 'PIXELS', value: r.ls || 0 });
+      if (r.decoColor) decoColor(node, a, b, r.decoColor);
+      if (r.decoThick) { try { node.setRangeTextDecorationThickness(a, b, { unit: 'PIXELS', value: r.decoThick }); } catch (e) { warnOnce('deco-thick', e); } }
     }
     if (n.fills) { const f = n.fills.map(paint).filter(Boolean); if (f.length) node.fills = f; }
     node.opacity = n.opacity == null ? 1 : n.opacity;
     place(node, n, px, py);
   }
   return node;
+}
+const warned = {};
+function warnOnce(k, e) { if (warned[k]) return; warned[k] = 1; say('  ' + k + ': ' + (e && e.message || e)); }
+// text-decoration-color: the API takes { value: SolidPaint }; older builds have no setter at all (then Figma uses the text colour)
+function decoColor(node, a, b, c) {
+  const tries = [{ value: { type: 'SOLID', color: rgb(c), opacity: c.a } }, { value: { r: c.r, g: c.g, b: c.b, a: c.a } }];
+  for (const v of tries) { try { node.setRangeTextDecorationColor(a, b, v); return; } catch (e) { warnOnce('deco-color ' + JSON.stringify(v).slice(0, 40), e); } }
 }
 function svgNode(svg, n, parent, px, py) {
   let node;

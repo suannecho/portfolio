@@ -43,19 +43,22 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" python3 to
 |---|---|
 | 블록 요소 (배경·테두리·그림자·overflow) | Frame (fill · stroke · effect · clip content), 모서리 반경 4개 각각 |
 | 글자 (한 요소의 인라인 텍스트 전체) | Text 레이어 하나, `<b>` `<u>` `<em>` 는 글자 범위별 굵기·색·밑줄, `background-clip: text` 그라데이션은 글자 채우기 |
-| 인라인 형광/밑줄 상자 (`u` 배경 등) | 글자 뒤의 highlight 사각형 |
+| 인라인 형광/밑줄 상자 (`u` 배경 등) | 글자 뒤의 highlight 사각형. `background-size`로 그린 밑줄 막대(`.insight u`)는 그 크기·자리의 사각형 |
+| 줄바꿈·줄 간격 | Chrome이 그린 그대로: 글자마다 위치를 읽어 줄이 바뀌는 곳에 개행을 넣고(자동 폭), 줄 간격은 실측한 줄 간격 |
+| 인라인 요소의 `margin`·`padding`·`border-left` (`.ab__l i`, `.case__cat i`) | 앞 글자의 자간으로 그 폭만큼 띄우고, 테두리는 highlight 사각형 |
+| 색 있는 취소선 (`text-decoration-color`) | 글자 위에 그 색의 가는 사각형 (Figma API는 밑줄에만 색을 준다) |
 | `<img>` · `<video>` 포스터 · canvas | 이미지 채우기 사각형 (contain → FIT, 나머지 FILL), 둥근 모서리 유지 |
 | 인라인 `<svg>`, 테두리로 그린 삼각형(화살표) | Vector |
 | `linear/radial-gradient` 배경 | Figma gradient (각도·중심·반경 환산) |
 | 무늬 배경(`background-size` 반복, repeating-gradient) | 그 요소만 스크린샷해 이미지 채우기 |
-| `::before/::after` (절대 위치, 목록 번호·체크 원, `◆` 글머리) | 프레임/텍스트로 복원 |
+| `::before/::after` (절대 위치, 목록 번호·체크 원, `◆` 글머리, 회전한 ✓ 체크) | 프레임/텍스트로 복원, `transform`의 회전·배율 유지 |
 | `transform: rotate/scale` | 회전·배율 반영 (글자 크기도 배율 적용) |
 | `filter: blur` | Layer blur |
 
 한계 (알고 쓰면 됨)
 - 오토 레이아웃은 넣지 않는다. 모두 절대 위치라 글자를 늘려도 옆 요소가 밀리지 않는다.
 - 폰·태블릿 레이아웃은 제외, 데스크톱만.
-- 글자 측정이 Chrome과 조금 달라 한 줄짜리 글자는 자동 폭으로, 여러 줄은 폭을 2% 넉넉하게 잡는다. 줄바꿈이 드물게 달라질 수 있다.
+- 줄바꿈과 글자 자리는 Chrome 그대로지만 글자 폭은 Figma가 다시 재므로 한 줄의 끝이 1px 안팎 다를 수 있고, 글자 외곽선은 Figma 쪽이 조금 가늘게 보인다(안티앨리어싱 차이). 브라우저 캡처와의 픽셀 불일치는 프레임당 0.5-3%로, 전부 이 두 가지다.
 - 겹쳐 놓고 번갈아 보여 주는 요소(apple 인사말 4개 국어)는 네 글자 레이어가 모두 들어가고 보이지 않는 것은 opacity 0이다.
 - 스크롤에 따라 움직이는 것(캐러셀 다음 장면, 콘티 애니메이션)은 첫 장면만 들어간다.
 - `.ai` 아이콘처럼 pseudo-element에 그라데이션을 쓴 작은 장식은 채우기 없이 들어간다.

@@ -62,7 +62,9 @@
     if (raw[0].p == null) raw[0].p = 0; if (raw[raw.length - 1].p == null) raw[raw.length - 1].p = 1;
     for (let i = 0; i < raw.length; i++) if (raw[i].p == null) { let j = i; while (raw[j].p == null) j++; const a = raw[i - 1].p, b = raw[j].p, n = j - i + 1; for (let k = i; k < j; k++) raw[k].p = a + (b - a) * (k - i + 1) / n; }
     for (let i = 0; i < raw.length; i++) if (raw[i].c.a === 0) { const nb = raw[i - 1] && raw[i - 1].c.a > 0 ? raw[i - 1].c : (raw[i + 1] && raw[i + 1].c.a > 0 ? raw[i + 1].c : null); if (nb) raw[i].c = { r: nb.r, g: nb.g, b: nb.b, a: 0 }; }
-    let last = 0; return raw.map(s => { const p = Math.max(0, Math.min(1, Math.max(last, s.p))); last = p; return { position: r3(p), color: s.c }; });
+    let last = 0; const out = raw.map(s => { const p = Math.max(0, Math.min(1, Math.max(last, s.p))); last = p; return { position: p, color: s.c }; });
+    for (let i = out.length - 2; i >= 0; i--) out[i].position = Math.max(0, Math.min(out[i].position, out[i + 1].position - 0.01)); // keep stops strictly increasing (a 100%/101% hard edge otherwise collapses into one solid fill)
+    return out.map(s => ({ position: r3(s.position), color: s.color }));
   }
   function gradient(str, w, h) {
     let m = str.match(/^(repeating-)?linear-gradient\((.*)\)$/s);
@@ -102,23 +104,33 @@
     }
     return null;
   }
-  function backgrounds(el, st, w, h, out) { // returns {fills:[], raster:bool}
-    const fills = [];
+  function backgrounds(el, st, w, h, scale = 1) { // returns {fills:[], raster:bool, extra:[{x,y,w,h,fill}]}
+    // extra: gradient layers with a size and no-repeat (the 2px underline bars under <u>) - drawn as their own rect
+    const fills = [], extra = [];
     const bc = color(st.backgroundColor); if (bc) fills.push({ type: 'SOLID', color: bc });
     if (st.backgroundImage && st.backgroundImage !== 'none') {
-      const layers = splitTop(st.backgroundImage).reverse(); // CSS lists top layer first; Figma paints last on top
-      const sizes = splitTop(st.backgroundSize).reverse();
-      for (let i = 0; i < layers.length; i++) {
-        const L = layers[i], sz = sizes[i] || sizes[0] || 'auto';
+      const layers = splitTop(st.backgroundImage), sizes = splitTop(st.backgroundSize), reps = splitTop(st.backgroundRepeat), pxs = splitTop(st.backgroundPositionX), pys = splitTop(st.backgroundPositionY);
+      const pick = (a, i) => a[i % a.length] || 'auto';
+      for (let i = layers.length - 1; i >= 0; i--) { // CSS lists the top layer first; Figma paints the last fill on top
+        const L = layers[i], sz = pick(sizes, i);
         if (L === 'none') continue;
         const um = L.match(/^url\("?([^")]+)"?\)$/);
         if (um) { const src = new URL(um[1], location.href).href; state.images.add(src); fills.push({ type: 'IMAGE', src, scaleMode: sz === 'contain' ? 'FIT' : 'FILL' }); continue; }
-        if (sz !== 'auto' && sz !== 'auto auto') return { fills, raster: true }; // patterned (grid) backgrounds
-        const g = gradient(L, w, h); if (!g) { warn('bg:' + L.slice(0, 40)); return { fills, raster: true }; }
+        if (sz !== 'auto' && sz !== 'auto auto') {
+          if (pick(reps, i) === 'no-repeat' && !/^(cover|contain)$/.test(sz)) {
+            const t = sz.split(' '); const len = (v, ref) => v === 'auto' ? ref : v.endsWith('%') ? parseFloat(v) / 100 * ref : px(v) * scale;
+            const lw = len(t[0], w), lh = len(t[1] || 'auto', h); if (lw < 0.5 || lh < 0.5) continue; // 0-size layer paints nothing
+            const pos = (v, ref, l) => v.endsWith('%') ? parseFloat(v) / 100 * (ref - l) : px(v) * scale;
+            const g = gradient(L, lw, lh); if (!g) { warn('bg:' + L.slice(0, 40)); return { fills, raster: true, extra }; }
+            extra.push({ x: r3(pos(pick(pxs, i), w, lw)), y: r3(pos(pick(pys, i), h, lh)), w: r3(lw), h: r3(lh), fill: g }); continue;
+          }
+          return { fills, raster: true, extra }; // patterned (grid) backgrounds
+        }
+        const g = gradient(L, w, h); if (!g) { warn('bg:' + L.slice(0, 40)); return { fills, raster: true, extra }; }
         fills.push(g);
       }
     }
-    return { fills, raster: false };
+    return { fills, raster: false, extra };
   }
   // gradient text (background-clip: text): the paints go on the text layer; a gradient drawn for the element box
   // (ex,ey,ew,eh) is re-expressed relative to the text box (tx,ty,tw,th) that will carry it
@@ -169,9 +181,9 @@
     state.fonts.add(family + '|' + style);
     return { family, style, size: r3(px(st.fontSize) * scale), italic: st.fontStyle === 'italic' };
   }
-  function decoOf(el, leaf) { // text-decoration is drawn by ancestors too; look up to the leaf
-    let n = el; while (n) { const d = cs(n).textDecorationLine; if (d && d !== 'none') return d.includes('line-through') ? 'STRIKETHROUGH' : (d.includes('underline') ? 'UNDERLINE' : 'NONE'); if (n === leaf) break; n = n.parentElement; }
-    return 'NONE';
+  function decoOf(el, leaf) { // text-decoration is drawn by ancestors too; look up to the leaf. Returns {line, color, thick}
+    let n = el; while (n) { const s = cs(n); const d = s.textDecorationLine; if (d && d !== 'none') { const line = d.includes('line-through') ? 'STRIKETHROUGH' : (d.includes('underline') ? 'UNDERLINE' : 'NONE'); const t = s.textDecorationThickness; return { line, color: color(s.textDecorationColor), thick: /px$/.test(t) ? px(t) : null }; } if (n === leaf) break; n = n.parentElement; }
+    return { line: 'NONE', color: null, thick: null };
   }
   function isInlineBox(el) { const d = cs(el).display; return d === 'inline' || d === 'contents'; }
   function hasVisualBox(st) { return !!(color(st.backgroundColor) || (st.backgroundImage && st.backgroundImage !== 'none') || borders(st).stroke || borders(st).sides || (st.boxShadow && st.boxShadow !== 'none') || outline(st)); }
@@ -184,35 +196,85 @@
     }
     return true;
   }
-  function collapse(s, ws) { if (ws === 'pre' || ws === 'pre-wrap' || ws === 'break-spaces') return s; return s.replace(/[\t\n\r ]+/g, ' '); }
-  // builds characters + runs for a text leaf; also collects highlight rects for inline descendants with a box
-  function textOf(leaf, scale, origin) {
-    const chars = []; const hl = []; const gradRuns = []; const leafSt = cs(leaf);
-    const walk = (n, el) => {
-      if (n.nodeType === 3) { const st = cs(el); const f = fontOf(st, scale); const c = color(st.color) || { r: 0, g: 0, b: 0, a: 1 }; const deco = decoOf(el, leaf); const ls = st.letterSpacing === 'normal' ? 0 : px(st.letterSpacing) * scale; const run = { f, c, deco, ls, el }; for (const ch of collapse(n.nodeValue, st.whiteSpace)) chars.push({ ch, run }); return; }
-      if (n.nodeType !== 1) return; if (n.tagName === 'BR') { chars.push({ ch: '\n', run: null }); return; }
-      const st = cs(n); if (st.display === 'none') return;
-      if (n !== leaf && clipsText(st)) { const rr = n.getBoundingClientRect(); if (rr.width > 0.5) gradRuns.push({ el: n, st, x: rr.left - origin.x, y: rr.top - origin.y, w: rr.width, h: rr.height }); }
-      else if (n !== leaf && hasVisualBox(st)) { for (const r of n.getClientRects()) { const w = r.width, h = r.height; if (w < 0.5 || h < 0.5) continue; const bg = backgrounds(n, st, w, h); hl.push({ type: 'rect', name: 'highlight ' + nameOf(n), x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), fills: bg.fills, radius: radii(st, w, h), stroke: borders(st).stroke || null, opacity: 1 }); } }
-      for (const ch of n.childNodes) walk(ch, n);
-    };
-    walk(leaf, leaf);
+  function normalLH(st) { // Chrome's `line-height: normal` for this font, measured once per family/size/weight
+    const k = [st.fontFamily, st.fontSize, st.fontWeight, st.fontStyle].join('|'); const c = normalLH.c || (normalLH.c = {}); if (c[k]) return c[k];
+    const d = document.createElement('div'); d.textContent = 'Xg\ud55c'; d.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;line-height:normal;font-family:${st.fontFamily};font-size:${st.fontSize};font-weight:${st.fontWeight};font-style:${st.fontStyle}`;
+    document.body.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return (c[k] = h);
+  }
+  // one text node's characters with the box Chrome drew each glyph in. A glyph that sits below the previous one starts
+  // a new line: the break goes into the characters as '\n', so the Figma text keeps Chrome's wrapping instead of re-wrapping
+  function scanText(n, el, scale, chars, geo) {
+    const st = cs(el); const f = fontOf(st, scale); const c = color(st.color) || { r: 0, g: 0, b: 0, a: 1 }; const deco = decoOf(el, geo.leaf);
+    const ls = st.letterSpacing === 'normal' ? 0 : px(st.letterSpacing) * scale; const run = { f, c, deco: deco.line, decoColor: deco.line !== 'NONE' ? deco.color : null, decoThick: deco.line !== 'NONE' && deco.thick ? r3(deco.thick * scale) : null, ls, el };
+    const pre = st.whiteSpace === 'pre' || st.whiteSpace === 'pre-wrap' || st.whiteSpace === 'break-spaces';
+    const s = n.nodeValue; const rng = document.createRange();
+    for (let i = 0; i < s.length;) {
+      const cp = s.codePointAt(i), ch = String.fromCodePoint(cp), len = ch.length, i0 = i; i += len;
+      if (ch === '\n' && pre) { chars.push({ ch: '\n', run }); geo.last = null; continue; }
+      if (/[\t\n\r ]/.test(ch)) { chars.push({ ch: ' ', run }); continue; }
+      rng.setStart(n, i0); rng.setEnd(n, i0 + len); const r = rng.getBoundingClientRect();
+      if (r.width < 0.01 && r.height < 0.01) { chars.push({ ch, run }); continue; }
+      if (geo.last && r.top >= geo.last.bottom - 1) { chars.push({ ch: '\n', run }); geo.last = null; }
+      if (!geo.last) geo.lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+      const ln = geo.lines[geo.lines.length - 1]; ln.top = Math.min(ln.top, r.top); ln.bottom = Math.max(ln.bottom, r.bottom); ln.left = Math.min(ln.left, r.left); ln.right = Math.max(ln.right, r.right);
+      geo.last = r; chars.push({ ch, run });
+      if (run.deco === 'STRIKETHROUGH' && run.decoColor) { // Figma colours underlines only: a coloured line-through is drawn as its own rect
+        const li = geo.lines.length - 1, last = geo.strikes[geo.strikes.length - 1];
+        if (last && last.line === li && last.run === run) { last.right = Math.max(last.right, r.right); last.left = Math.min(last.left, r.left); }
+        else geo.strikes.push({ line: li, run, left: r.left, right: r.right, top: r.top, size: f.size, color: run.decoColor, thick: run.decoThick });
+      }
+    }
+  }
+  // Pretendard metrics (OS/2 and hhea, per em): where Chrome puts the line-through inside a glyph's content box
+  const ASCENT = 1950 / 2048, STRIKE_POS = 652 / 2048, STRIKE_SIZE = 139 / 2048;
+  // characters -> text, runs and the box: x/y is where Chrome's first line box starts, lineHeight is the measured line
+  // pitch (or the computed line-height for one line), so glyphs land where Chrome drew them
+  function finishText(chars, geo, leafSt, scale, origin, gradOf) {
     // collapse whitespace at the ends and around line breaks
     const keep = []; for (let i = 0; i < chars.length; i++) { const c = chars[i]; if (c.ch === ' ') { const prev = keep.length ? keep[keep.length - 1].ch : '\n'; let next = null; for (let j = i + 1; j < chars.length; j++) { if (chars[j].ch !== ' ') { next = chars[j].ch; break; } } if (prev === '\n' || prev === ' ' || next === null || next === '\n') continue; } keep.push(c); }
     let text = ''; const runs = []; let cur = null;
     for (const c of keep) { const run = c.run || (cur && cur.run) || (keep.find(k => k.run) || {}).run; if (!cur || cur.run !== run) { cur = { start: text.length, end: text.length, run }; runs.push(cur); } text += c.ch; cur.end = text.length; }
     const tt = leafSt.textTransform; const textCase = tt === 'uppercase' ? 'UPPER' : tt === 'lowercase' ? 'LOWER' : tt === 'capitalize' ? 'TITLE' : 'ORIGINAL';
-    const lh = leafSt.lineHeight === 'normal' ? null : r3(px(leafSt.lineHeight) * scale);
     const align = { left: 'LEFT', start: 'LEFT', right: 'RIGHT', end: 'RIGHT', center: 'CENTER', justify: 'JUSTIFIED', '-webkit-center': 'CENTER' }[leafSt.textAlign] || 'LEFT';
+    const lines = geo.lines; let L = null, box = null;
+    if (lines.length) {
+      const u = { l: Math.min(...lines.map(l => l.left)), t: lines[0].top, r: Math.max(...lines.map(l => l.right)) };
+      L = lines.length > 1 ? (lines[lines.length - 1].top - lines[0].top) / (lines.length - 1) : (leafSt.lineHeight === 'normal' ? normalLH(leafSt) : px(leafSt.lineHeight)) * scale;
+      const h1 = lines[0].bottom - lines[0].top; // the glyph box sits centred in the line box, in Chrome and in Figma alike
+      box = { x: r3(u.l - origin.x), y: r3(u.t - (L - h1) / 2 - origin.y), w: r3(u.r - u.l + 1), h: r3(L * lines.length) };
+    }
+    const strikes = geo.strikes.map(k => { const th = k.thick || k.size * STRIKE_SIZE; return { type: 'rect', name: 'line-through', x: r3(k.left - origin.x), y: r3(k.top + k.size * (ASCENT - STRIKE_POS) - th / 2 - origin.y), w: r3(k.right - k.left), h: r3(th), fills: [{ type: 'SOLID', color: k.color }], radius: [0, 0, 0, 0], opacity: 1 }; });
+    const drawn = (r) => r.deco === 'STRIKETHROUGH' && r.decoColor; // drawn as a rect above: the text itself carries no decoration
+    return { text, runs: runs.filter(r => r.run).map(r => ({ start: r.start, end: r.end, font: r.run.f, color: r.run.c, deco: drawn(r.run) ? 'NONE' : r.run.deco, decoColor: !drawn(r.run) && r.run.decoColor || undefined, decoThick: !drawn(r.run) && r.run.decoThick || undefined, ls: r3(r.run.ls), grad: gradOf(r.run.el) })), lineHeight: L == null ? null : r3(L), align, textCase, nowrap: true, box, strikes };
+  }
+  // builds characters + runs for a text leaf; also collects highlight rects for inline descendants with a box
+  function textOf(leaf, scale, origin) {
+    const chars = []; const hl = []; const gradRuns = []; const leafSt = cs(leaf); const geo = { leaf, last: null, lines: [], strikes: [] };
+    // an inline element's horizontal margin/padding/border = space before its first glyph and after its last one:
+    // carried by the letter spacing of the character before / its last character
+    const space = (d) => { for (let i = chars.length - 1; i >= 0; i--) { const c = chars[i]; if (c.ch === '\n') return; if (c.run) { chars[i] = { ...c, run: { ...c.run, ls: c.run.ls + d } }; return; } } };
+    const walk = (n, el) => {
+      if (n.nodeType === 3) { scanText(n, el, scale, chars, geo); return; }
+      if (n.nodeType !== 1) return; if (n.tagName === 'BR') { chars.push({ ch: '\n', run: null }); geo.last = null; return; }
+      const st = cs(n); if (st.display === 'none') return;
+      if (n !== leaf && clipsText(st)) { const rr = n.getBoundingClientRect(); if (rr.width > 0.5) gradRuns.push({ el: n, st, x: rr.left - origin.x, y: rr.top - origin.y, w: rr.width, h: rr.height }); }
+      else if (n !== leaf && hasVisualBox(st)) { for (const r of n.getClientRects()) { const w = r.width, h = r.height; if (w < 0.5 || h < 0.5) continue; const bg = backgrounds(n, st, w, h, scale); const b = borders(st); if (bg.fills.length || b.stroke || b.sides) hl.push({ type: 'rect', name: 'highlight ' + nameOf(n), x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), fills: bg.fills, radius: radii(st, w, h), stroke: b.stroke || null, sides: b.sides || null, opacity: 1 }); for (const e of bg.extra) hl.push({ type: 'rect', name: 'highlight ' + nameOf(n) + ' bg', x: r3(r.left - origin.x + e.x), y: r3(r.top - origin.y + e.y), w: e.w, h: e.h, fills: [e.fill], radius: [0, 0, 0, 0], stroke: null, opacity: 1 }); } }
+      const ml = n !== leaf ? (px(st.marginLeft) + px(st.paddingLeft) + px(st.borderLeftWidth)) * scale : 0, mr = n !== leaf ? (px(st.marginRight) + px(st.paddingRight) + px(st.borderRightWidth)) * scale : 0;
+      if (ml > 0.01) space(ml);
+      for (const ch of n.childNodes) walk(ch, n);
+      if (mr > 0.01) space(mr);
+    };
+    walk(leaf, leaf);
     const gradOf = (el) => { let n = el; while (n && n !== leaf) { const g = gradRuns.find(x => x.el === n); if (g) return g; n = n.parentElement; } return null; };
-    return { text, runs: runs.filter(r => r.run).map(r => ({ start: r.start, end: r.end, font: r.run.f, color: r.run.c, deco: r.run.deco, ls: r3(r.run.ls), grad: gradOf(r.run.el) })), lineHeight: lh, align, textCase, nowrap: leafSt.whiteSpace === 'nowrap' || leafSt.whiteSpace === 'pre', hl, clipText: clipsText(leafSt) };
+    return { ...finishText(chars, geo, leafSt, scale, origin, gradOf), hl, clipText: clipsText(leafSt) };
   }
   function nameOf(el) { let n = el.tagName.toLowerCase(); if (el.id) n += '#' + el.id; const cl = [...el.classList].filter(c => !/^(is-|fit$|reveal$|rv$)/.test(c)).slice(0, 3); if (cl.length) n += '.' + cl.join('.'); return n; }
   // ---- element -> node ------------------------------------------------------------------------
   function boxNode(el, st, r, w, h, origin, scale, rot, name) {
     const node = { type: 'frame', name, x: r3(r.left - origin.x), y: r3(r.top - origin.y), w: r3(w), h: r3(h), opacity: px(st.opacity), clip: ['hidden', 'clip', 'auto', 'scroll'].includes(st.overflowX) || ['hidden', 'clip', 'auto', 'scroll'].includes(st.overflowY), children: [] };
-    const bg = clipsText(st) ? { fills: [], raster: false } : backgrounds(el, st, w, h); node.fills = bg.fills;
+    const bg = clipsText(st) ? { fills: [], raster: false, extra: [] } : backgrounds(el, st, w, h, scale); node.fills = bg.fills;
     if (bg.raster) { node.raster = state.rasters.push(el) - 1; }
+    for (const e of bg.extra) node.children.push({ type: 'rect', name: name + ' bg', x: r3(node.x + e.x), y: r3(node.y + e.y), w: e.w, h: e.h, fills: [e.fill], radius: [0, 0, 0, 0], opacity: 1 });
     node.radius = radii(st, w / scale, h / scale).map(v => r3(v * scale));
     const b = borders(st); if (b.stroke) node.stroke = { w: r3(b.stroke.w * scale), c: b.stroke.c, dash: b.stroke.dash, align: 'INSIDE' }; if (b.sides) node.sides = b.sides;
     const o = outline(st); if (o) { if (node.stroke) node.outline = o; else node.stroke = { w: r3(o.w * scale), c: o.c, align: o.offset < 0 ? 'INSIDE' : 'OUTSIDE' }; }
@@ -271,15 +333,18 @@
     if (!auto(st.left)) x = px(st.left); else if (!auto(st.right) && w != null) x = cw - px(st.right) - w; else x = 0;
     if (!auto(st.top)) y = px(st.top); else if (!auto(st.bottom) && h != null) y = ch - px(st.bottom) - h; else y = 0;
     if (w == null) w = (!auto(st.left) && !auto(st.right)) ? cw - px(st.left) - px(st.right) : pw; if (h == null) h = (!auto(st.top) && !auto(st.bottom)) ? ch - px(st.top) - px(st.bottom) : ph;
-    const t = cs(el, which).transform; let dx = 0, dy = 0; if (t && t !== 'none') { const m = t.match(/^matrix\(([^)]+)\)$/); if (m) { const v = m[1].split(',').map(parseFloat); dx = v[4]; dy = v[5]; if (Math.abs(v[1]) > 0.001) warn('pseudo-rotated'); } }
-    const ax = r0.left + (base.l + x + dx) * scale - origin.x, ay = r0.top + (base.t + y + dy) * scale - origin.y;
+    const t = cs(el, which).transform; let dx = 0, dy = 0, prot = 0, psc = 1; if (t && t !== 'none') { const m = t.match(/^matrix\(([^)]+)\)$/); if (m) { const v = m[1].split(',').map(parseFloat); dx = v[4]; dy = v[5]; prot = Math.atan2(v[1], v[0]) * 180 / Math.PI; psc = Math.hypot(v[0], v[1]) || 1; } }
+    const sc0 = scale; scale = scale * psc; // transform-origin is the box centre: the box scales and turns about it
+    const ax = r0.left + (base.l + x + dx) * sc0 - origin.x + (w * sc0 - w * scale) / 2, ay = r0.top + (base.t + y + dy) * sc0 - origin.y + (h * sc0 - h * scale) / 2;
     const name = nameOf(el) + which; const W = w * scale, H = h * scale;
+    const spin = (node) => { if (Math.abs(prot) > 0.01) { node.rot = r3(prot); node.cx = r3(ax + W / 2); node.cy = r3(ay + H / 2); } return node; };
     const out = [];
     const content = st.content.replace(/^"|"$/g, '');
     const innerW = (w - bw.l - bw.r), innerH = (h - bw.t - bw.b);
-    if (innerW <= 0.01 && innerH <= 0.01 && (bw.t || bw.r || bw.b || bw.l)) { const t = triangleSvg(st, name, ax, ay, scale, px(st.opacity)); return t ? [t] : []; }
-    const node = { type: 'frame', name, x: r3(ax), y: r3(ay), w: r3(W), h: r3(H), opacity: px(st.opacity), clip: false, children: [] };
-    const bg = backgrounds(el, st, W, H); node.fills = bg.fills; if (bg.raster) { warn('pseudo-raster:' + name); node.fills = []; }
+    if (innerW <= 0.01 && innerH <= 0.01 && (bw.t || bw.r || bw.b || bw.l)) { const t = triangleSvg(st, name, ax, ay, scale, px(st.opacity)); return t ? [spin(t)] : []; }
+    const node = spin({ type: 'frame', name, x: r3(ax), y: r3(ay), w: r3(W), h: r3(H), opacity: px(st.opacity), clip: false, children: [] });
+    const bg = backgrounds(el, st, W, H, scale); node.fills = bg.fills; if (bg.raster) { warn('pseudo-raster:' + name); node.fills = []; }
+    for (const e of bg.extra) node.children.push({ type: 'rect', name: name + ' bg', x: r3(ax + e.x), y: r3(ay + e.y), w: e.w, h: e.h, fills: [e.fill], radius: [0, 0, 0, 0], opacity: 1 });
     node.radius = radii(st, W, H).map(v => r3(v * scale));
     const b = borders(st); if (b.stroke) node.stroke = { w: r3(b.stroke.w * scale), c: b.stroke.c, dash: b.stroke.dash, align: 'INSIDE' }; if (b.sides) node.sides = b.sides;
     node.effects = shadows(st.boxShadow);
@@ -328,10 +393,10 @@
       const img = tag === 'PICTURE' ? el.querySelector('img') : el; const src = tag === 'VIDEO' ? (el.poster ? new URL(el.poster, location.href).href : null) : (img.currentSrc || img.src);
       if (tag === 'VIDEO' && !src) return []; // a video with no poster shows the page's own poster image underneath; a dark box would hide it
       const fit = st.objectFit; const mode = fit === 'contain' || fit === 'scale-down' ? 'FIT' : 'FILL';
-      const p = pad(st, scale); const box = boxNode(el, st, r, w, h, origin, scale, rot, name); box.children = [];
+      const p = pad(st, scale); const box = boxNode(el, st, r, w, h, origin, scale, rot, name);
       const inner = { type: 'image', name: name + (tag === 'VIDEO' ? ' poster' : ''), x: r3(box.x + p.l), y: r3(box.y + p.t), w: r3(w - p.l - p.r), h: r3(h - p.t - p.b), src, scaleMode: mode, opacity: 1, radius: box.radius };
       if (src) state.images.add(src); else inner.fills = [{ type: 'SOLID', color: { r: 0.1, g: 0.1, b: 0.1, a: 1 } }];
-      if (box.fills.length || box.stroke || box.sides || box.effects.length || p.l || p.t) { box.children.push(inner); return [box]; }
+      if (box.fills.length || box.stroke || box.sides || box.effects.length || box.children.length || p.l || p.t) { box.children.push(inner); return [box]; }
       inner.opacity = box.opacity; inner.effects = box.effects; if (box.rot) { inner.rot = box.rot; inner.cx = box.cx; inner.cy = box.cy; inner.w = box.w; inner.h = box.h; } return [inner];
     }
     if (tag === 'svg' || tag === 'SVG') {
@@ -345,40 +410,33 @@
     }
     const leaf = isTextLeaf(el);
     node = boxNode(el, st, r, w, h, origin, scale, rot, name);
-    const visual = node.fills.length || node.stroke || node.sides || node.effects.length || node.clip || node.raster != null;
+    const visual = node.fills.length || node.stroke || node.sides || node.effects.length || node.clip || node.raster != null || node.children.length;
     const p = pad(st, scale);
     if (leaf) {
       const t = textOf(el, scale, origin);
-      const textNode = { type: 'text', name: visual ? name + ' text' : name, x: r3(node.x + p.l), y: r3(node.y + p.t), w: r3(Math.max(1, w - p.l - p.r)), h: r3(Math.max(1, h - p.t - p.b)), ...t, opacity: visual ? 1 : node.opacity };
-      { // Figma measures text a touch wider than Chrome: one-line text becomes auto-width, wrapped text gets a little slack
-        const rng = document.createRange(); rng.selectNodeContents(el); const tr = rng.getBoundingClientRect();
-        const lhPx = (st.lineHeight === 'normal' ? px(st.fontSize) * 1.3 : px(st.lineHeight)) * scale;
-        if (tr.width > 0.5 && tr.height < lhPx * 1.5 && !t.text.includes('\n')) { textNode.nowrap = true; textNode.lineHeight = null; textNode.x = r3(tr.left - origin.x); textNode.y = r3(tr.top - origin.y); textNode.w = r3(tr.width + 1); textNode.h = r3(tr.height); }
-        else if (/flex|grid/.test(st.display) && tr.width > 0.5) { const extra = tr.width * 0.02 + 2; textNode.x = r3(tr.left - origin.x - (t.align === 'CENTER' ? extra / 2 : t.align === 'RIGHT' ? extra : 0)); textNode.y = r3(tr.top - origin.y); textNode.w = r3(tr.width + extra); textNode.h = r3(tr.height); }
-        else { const extra = textNode.w * 0.02 + 2; textNode.x = r3(textNode.x - (t.align === 'CENTER' ? extra / 2 : t.align === 'RIGHT' ? extra : 0)); textNode.w = r3(textNode.w + extra); }
-      }
+      const box = t.box || { x: r3(node.x + p.l), y: r3(node.y + p.t), w: r3(Math.max(1, w - p.l - p.r)), h: r3(Math.max(1, h - p.t - p.b)) }; delete t.box;
+      const strikes = t.strikes; delete t.strikes;
+      const textNode = { type: 'text', name: visual ? name + ' text' : name, ...box, ...t, opacity: visual ? 1 : node.opacity };
       delete textNode.hl; if (!t.clipText && !t.runs.some(ru => ru.grad)) { delete textNode.clipText; textNode.runs = textNode.runs.map(ru => { const o = Object.assign({}, ru); delete o.grad; return o; }); }
-      if (!visual && t.hl.length === 0 && !node.rot && !t.clipText && !t.runs.some(ru => ru.grad) && !pseudoNodes(el, '::before', st, r, origin, scale).length && !pseudoNodes(el, '::after', st, r, origin, scale).length) return [textNode];
+      if (!visual && t.hl.length === 0 && !strikes.length && !node.rot && !t.clipText && !t.runs.some(ru => ru.grad) && !pseudoNodes(el, '::before', st, r, origin, scale).length && !pseudoNodes(el, '::after', st, r, origin, scale).length) return [textNode];
       if (node.rot) { textNode.rot = node.rot; textNode.cx = node.cx; textNode.cy = node.cy; textNode.w = r3(node.w - p.l - p.r); textNode.h = r3(node.h - p.t - p.b); }
       if (t.clipText) textNode.fills = textPaints(el, st, node.x, node.y, w, h, textNode.x, textNode.y, textNode.w, textNode.h);
       textNode.runs = textNode.runs.map(ru => { const g = ru.grad; const o = Object.assign({}, ru); delete o.grad; if (g) o.fills = textPaints(g.el, g.st, g.x, g.y, g.w, g.h, textNode.x, textNode.y, textNode.w, textNode.h); return o; });
       delete textNode.clipText;
-      const before = pseudoNodes(el, '::before', st, r, origin, scale); const adv = before.length === 1 && before[0].advance ? before[0].advance : 0;
-      if (adv && !textNode.nowrap) { textNode.x = r3(textNode.x + adv); textNode.w = r3(Math.max(1, textNode.w - adv)); }
-      node.children = [...before, ...t.hl, textNode, ...pseudoNodes(el, '::after', st, r, origin, scale)];
+      node.children = [...node.children, ...pseudoNodes(el, '::before', st, r, origin, scale), ...t.hl, textNode, ...strikes, ...pseudoNodes(el, '::after', st, r, origin, scale)];
       return [node];
     }
     const kids = [];
     for (const ch of el.childNodes) {
       if (ch.nodeType === 3) {
         if (!ch.nodeValue.trim()) continue;
-        const range = document.createRange(); range.selectNodeContents(ch); const rr = range.getBoundingClientRect(); if (rr.width < 0.5) continue;
-        const f = fontOf(st, scale); const c = color(st.color) || { r: 0, g: 0, b: 0, a: 1 };
-        const text = collapse(ch.nodeValue, st.whiteSpace).trim();
-        kids.push({ type: 'text', name: name + ' text', x: r3(rr.left - origin.x), y: r3(rr.top - origin.y), w: r3(rr.width + 1), h: r3(rr.height), text, runs: [{ start: 0, end: text.length, font: f, color: c, deco: decoOf(el, el), ls: st.letterSpacing === 'normal' ? 0 : r3(px(st.letterSpacing) * scale) }], lineHeight: st.lineHeight === 'normal' ? null : r3(px(st.lineHeight) * scale), align: 'LEFT', textCase: 'ORIGINAL', nowrap: true, opacity: 1 });
+        const chars = [], geo = { leaf: el, last: null, lines: [], strikes: [] }; scanText(ch, el, scale, chars, geo);
+        const t = finishText(chars, geo, st, scale, origin, () => null); if (!t.box || !t.text) continue;
+        const box = t.box, strikes = t.strikes; delete t.box; delete t.strikes; t.runs.forEach(ru => delete ru.grad);
+        kids.push({ type: 'text', name: name + ' text', ...box, ...t, align: 'LEFT', opacity: 1 }, ...strikes);
       } else if (ch.nodeType === 1) kids.push(...build(ch, childCtx));
     }
-    node.children = [...pseudoNodes(el, '::before', st, r, origin, scale), ...kids, ...pseudoNodes(el, '::after', st, r, origin, scale)];
+    node.children = [...node.children, ...pseudoNodes(el, '::before', st, r, origin, scale), ...kids, ...pseudoNodes(el, '::after', st, r, origin, scale)];
     if (!visual && !ctx.root && !node.rot && node.opacity === 1 && node.children.length === 1 && node.children[0].type !== 'text') return node.children; // transparent single-child wrapper: collapse (never the screen root itself)
     if (!visual && !node.children.length && !ctx.root) return [];
     return [node];
