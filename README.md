@@ -23,6 +23,7 @@ assets/portfolio.pdf  # 원본 PDF
 naverworks/           # 네이버웍스 버전 (결재 문서 컨셉, 17쪽 · 데스크톱은 한 쪽이 한 화면, 폰·태블릿은 세로로 흐름)
 navercloud/           # 네이버클라우드 버전 (상품 소개 페이지 컨셉, 17쪽 · 같은 구성)
 navercloud-v1/        # 이전 네이버클라우드 사이트 (보존용)
+card-deck/            # 조수안 덱 버전 (케이스 9장 = 카드, 역량 = 무늬 컨셉, 17쪽)
 .github/workflows/    # GitHub Pages 자동 배포
 DESIGN.md             # 디자인 시스템 문서 (색·타이포·컴포넌트·모션 규칙)
 ```
